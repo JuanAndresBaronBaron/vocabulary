@@ -24,7 +24,7 @@ def _sha10(s):
 
 
 def _gen(t, i):
-    return next((g for g in ("", "v2:", "v3:") if _sha10(g + t) == i), None)
+    return next((g for g in ("", "v2:", "v3:", "v4:") if _sha10(g + t) == i), None)
 
 
 MAP = json.loads((C.ROOT / "audio" / "en.json").read_text(encoding="utf-8"))

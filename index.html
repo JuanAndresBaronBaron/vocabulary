@@ -2069,7 +2069,7 @@ let rv = null;
 /* «Descargar todo»: la app va a la caché del shell actual (la de sw.js) y los documentos, la gramática, los dibujos y los
    audios del idioma actual a vocab-media, que se conserva entre versiones. 6 descargas a la vez, con progreso y Cancelar.
    Pide con cache:"no-store" para que sw.js no lo guarde otra vez por su cuenta. */
-const OFF_SHELL = "vocab-shell-v40", OFF_MEDIA = "vocab-media";   /* los mismos nombres que sw.js */
+const OFF_SHELL = "vocab-shell-v41", OFF_MEDIA = "vocab-media";   /* los mismos nombres que sw.js */
 const OFF_APP = ["index.html", "privacy.html", "manifest.webmanifest", "data/index.json", "data/map.json", "data/game.json",
   "data/sprites.json", "js/motion.js", "js/gestures.js", "js/lesson.js", "js/learn.js", "js/sfx.js", "js/farm.js", "js/games.js", "js/lince.js", "data/lince.json", "js/party.js", "data/party.json", "img/games/impostor.png", "img/games/ordenar.png", "js/buddy.js", "js/album.js", "js/rewards.js",
   "js/save.js", "js/sync.js", "js/gate.js", "js/settings.js", "js/review.js", "js/shop.js", "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
@@ -2437,7 +2437,7 @@ async function warmCache(){
 }
 /* ---------- los audios guardados de otra versión (clipAlt, audioRenew) ----------
    Un audio que se vuelve a recortar cambia de nombre: sw.js guarda los mp3 por su nombre y no los vuelve a pedir. El
-   nombre son los 10 primeros caracteres de sha1 del texto, solo o con «v2:» o «v3:» delante (AUDIO_GEN), así que de un
+   nombre son los 10 primeros caracteres de sha1 del texto, solo o con «v2:», «v3:» o «v4:» delante (AUDIO_GEN), así que de un
    mp3 guardado se sabe de qué texto es.
    · clipAlt[l] = {texto: nombre}: los textos cuyo mp3 del mapa no está guardado en vocab-media pero sí otro del mismo
      texto (de antes o, si el mapa es el viejo, de después; el más nuevo); clipFor y vocabClipMap dan ese. Así, sin
@@ -2449,7 +2449,7 @@ async function warmCache(){
      el viejo se queda (la próxima sesión lo vuelve a intentar); si no cabe, se borra el viejo y se prueba otra vez, y si
      tampoco cabe se para. De 2 en 2; un fallo de red lo para y devuelve false (warmCache lo repite al volver la red). Una
      vez por idioma y sesión. Con un mapa raro (menos de 500 audios o nombres que no son 10 letras hex) no toca nada. */
-const AUDIO_GEN = ["", "v2:", "v3:"], CLIP_ID = /^[0-9a-f]{10}$/, audioDone = new Set();
+const AUDIO_GEN = ["", "v2:", "v3:", "v4:"], CLIP_ID = /^[0-9a-f]{10}$/, audioDone = new Set();
 async function sha10(s){
   const b = new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(s)));
   let h = "";
@@ -3759,47 +3759,47 @@ renderTabbar(); wireNav(); renderLangs(); wireLangs(); watchBar();
 document.addEventListener("DOMContentLoaded", () => { renderLangs(); updBadge(); paintCoins(); calmMaybe(); bus.emit("boot"); route(); });
 </script>
 <!-- ?v= es la VERSION de sw.js (se sube con ella): así una versión nueva no sale con módulos viejos de la caché HTTP -->
-<script src="js/motion.js?v=40"></script>
-<script src="js/gestures.js?v=40"></script>
-<script src="js/keys.js?v=40"></script>
-<script src="js/ctxmenu.js?v=40"></script>
-<script src="js/lesson.js?v=40"></script>
-<script src="js/learn.js?v=40"></script>
-<script src="js/sfx.js?v=40"></script>
-<script src="js/shop.js?v=40"></script>
-<script src="js/farm.js?v=40"></script>
-<script src="js/games.js?v=40"></script>
-<script src="js/lince.js?v=40"></script>
-<script src="js/party.js?v=40"></script>
-<script src="js/buddy.js?v=40"></script>
-<script src="js/album.js?v=40"></script>
-<script src="js/rewards.js?v=40"></script>
-<script src="js/army.js?v=40"></script>
-<script src="js/flyer.js?v=40"></script>
-<script src="js/topos.js?v=40"></script>
-<script src="js/cuartel.js?v=40"></script>
-<script src="js/wordplay.js?v=40"></script>
-<script src="js/quiz.js?v=40"></script>
-<script src="js/grammargames.js?v=40"></script>
-<script src="js/save.js?v=40"></script>
-<script src="js/sync.js?v=40"></script>
-<script src="js/gate.js?v=40"></script>
-<script src="js/settings.js?v=40"></script>
-<script src="js/review.js?v=40"></script>
-<script src="js/season.js?v=40"></script>
-<script src="js/shortcuts.js?v=40"></script>
-<script src="js/mailbox.js?v=40"></script>
-<script src="js/phrases.js?v=40"></script>
-<script src="js/parrot.js?v=40"></script>
-<script src="js/calls.js?v=40"></script>
-<script src="js/stories.js?v=40"></script>
-<script src="js/chant.js?v=40"></script>
-<script src="js/simon.js?v=40"></script>
-<script src="js/oido.js?v=40"></script>
-<script src="js/hunter-boot.js?v=40"></script>
-<script src="js/ielts-boot.js?v=40"></script>
-<script src="js/tech-boot.js?v=40"></script>
-<script src="js/welcome.js?v=40"></script>
-<script src="js/navmotion.js?v=40"></script>
+<script src="js/motion.js?v=41"></script>
+<script src="js/gestures.js?v=41"></script>
+<script src="js/keys.js?v=41"></script>
+<script src="js/ctxmenu.js?v=41"></script>
+<script src="js/lesson.js?v=41"></script>
+<script src="js/learn.js?v=41"></script>
+<script src="js/sfx.js?v=41"></script>
+<script src="js/shop.js?v=41"></script>
+<script src="js/farm.js?v=41"></script>
+<script src="js/games.js?v=41"></script>
+<script src="js/lince.js?v=41"></script>
+<script src="js/party.js?v=41"></script>
+<script src="js/buddy.js?v=41"></script>
+<script src="js/album.js?v=41"></script>
+<script src="js/rewards.js?v=41"></script>
+<script src="js/army.js?v=41"></script>
+<script src="js/flyer.js?v=41"></script>
+<script src="js/topos.js?v=41"></script>
+<script src="js/cuartel.js?v=41"></script>
+<script src="js/wordplay.js?v=41"></script>
+<script src="js/quiz.js?v=41"></script>
+<script src="js/grammargames.js?v=41"></script>
+<script src="js/save.js?v=41"></script>
+<script src="js/sync.js?v=41"></script>
+<script src="js/gate.js?v=41"></script>
+<script src="js/settings.js?v=41"></script>
+<script src="js/review.js?v=41"></script>
+<script src="js/season.js?v=41"></script>
+<script src="js/shortcuts.js?v=41"></script>
+<script src="js/mailbox.js?v=41"></script>
+<script src="js/phrases.js?v=41"></script>
+<script src="js/parrot.js?v=41"></script>
+<script src="js/calls.js?v=41"></script>
+<script src="js/stories.js?v=41"></script>
+<script src="js/chant.js?v=41"></script>
+<script src="js/simon.js?v=41"></script>
+<script src="js/oido.js?v=41"></script>
+<script src="js/hunter-boot.js?v=41"></script>
+<script src="js/ielts-boot.js?v=41"></script>
+<script src="js/tech-boot.js?v=41"></script>
+<script src="js/welcome.js?v=41"></script>
+<script src="js/navmotion.js?v=41"></script>
 </body>
 </html>
