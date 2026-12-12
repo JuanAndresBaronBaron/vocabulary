@@ -292,8 +292,8 @@ async function drawCert(L, e){
     x.restore();
   };
   if(crest){   /* el escudo oficial tal cual: solo se escala, sin recortes ni colores */
-    const k = Math.min(250 / crest.naturalWidth, 250 / crest.naturalHeight), cw = crest.naturalWidth * k, ch = crest.naturalHeight * k;
-    x.drawImage(crest, cx - cw / 2, 262 - ch / 2, cw, ch);
+    const k = Math.min(260 / crest.naturalWidth, 230 / crest.naturalHeight), cw = crest.naturalWidth * k, ch = crest.naturalHeight * k;
+    x.drawImage(crest, cx - cw / 2, 278 - ch / 2, cw, ch);
   } else seal(cx, 262, 108, 60, "· PROGRAMA DE IDIOMAS · VOCABULARIO ", {t: "V", f: CAPS(64), col: NAVY});
   /* encabezado */
   text(crest ? "EJÉRCITO NACIONAL DE COLOMBIA · PROGRAMA DE IDIOMAS" : "PROGRAMA DE IDIOMAS PARA SOLDADOS", cx, 438, CAPS(32), TEAL, "center", 8);
