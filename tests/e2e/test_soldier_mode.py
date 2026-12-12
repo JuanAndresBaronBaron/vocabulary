@@ -227,12 +227,12 @@ def test_exam_needs_lessons_and_profile():
         assert not page.query_selector('[data-ask="english"]')
         C.seed(page, _exam_keys(lessons=12, prof=False), "#/soldado")
         assert "Completa tus datos" in page.inner_text('[data-lang-card="english"]')
-        page.fill("#sd-nm", "Ana María Ruiz")
+        page.fill("#sd-nm", "Andrés Felipe Ruiz")
         page.fill("#sd-cc", "10.123.456x")
         assert page.input_value("#sd-cc") == "10123456"
         page.select_option("#sd-gr", "Cabo tercero")
         page.wait_for_selector('[data-ask="english"]')
-        assert _rec(page)["p"] == {"nombre": "Ana María Ruiz", "cedula": "10123456", "grado": "Cabo tercero"}
+        assert _rec(page)["p"] == {"nombre": "Andrés Felipe Ruiz", "cedula": "10123456", "grado": "Cabo tercero"}
     finally:
         page.context.close()
 

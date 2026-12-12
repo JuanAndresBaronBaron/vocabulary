@@ -28,7 +28,7 @@ const GRADOS = ["Soldado regular", "Soldado profesional", "Dragoneante", "Cabo t
   "Sargento segundo", "Sargento viceprimero", "Sargento primero", "Sargento mayor", "Sargento mayor de comando",
   "Subteniente", "Teniente", "Capitán", "Mayor", "Teniente coronel", "Coronel", "Brigadier general", "Mayor general",
   "General", "Civil", "Otro"];
-const DEF = {sheetUrl: "", minLessons: 10, moreLessons: 5, days: 30, perLevel: 6, passPerLevel: 4, minutes: 30};
+const DEF = {sheetUrl: "", escudo: "", minLessons: 10, moreLessons: 5, days: 30, perLevel: 6, passPerLevel: 4, minutes: 30};
 const DAY = 864e5;
 const NATO = [["A", "Alfa", "/ˈæl.fə/"], ["B", "Bravo", "/ˈbrɑː.vəʊ/"], ["C", "Charlie", "/ˈtʃɑː.li/"], ["D", "Delta", "/ˈdel.tə/"],
   ["E", "Echo", "/ˈek.əʊ/"], ["F", "Foxtrot", "/ˈfɒks.trɒt/"], ["G", "Golf", "/ɡɒlf/"], ["H", "Hotel", "/həʊˈtel/"],
@@ -67,7 +67,7 @@ const profOK = () => { const p = prof(); return String(p.nombre || "").trim().le
 let cfgP = null;
 function cfg(){
   if(!cfgP) cfgP = fetch("data/soldados/config.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({}))
-    .then(c => { const o = Object.assign({}, DEF, isObj(c) ? c : {}); for(const k of Object.keys(DEF)) if(k !== "sheetUrl") o[k] = Math.max(1, +o[k] || DEF[k]); o.sheetUrl = /^https:\/\//.test(o.sheetUrl) ? o.sheetUrl : ""; return o; });
+    .then(c => { const o = Object.assign({}, DEF, isObj(c) ? c : {}); for(const k of Object.keys(DEF)) if(k !== "sheetUrl" && k !== "escudo") o[k] = Math.max(1, +o[k] || DEF[k]); o.sheetUrl = /^https:\/\//.test(o.sheetUrl) ? o.sheetUrl : ""; o.escudo = /^img\/[\w\/.-]+\.(png|webp|jpg)$/.test(o.escudo) && !/\.\./.test(o.escudo) ? o.escudo : ""; return o; });
   return cfgP;
 }
 let codesP = null;
@@ -223,11 +223,14 @@ function certFonts(){
   return certFontsP;
 }
 /* el diploma: papel marfil, marco doble con una cenefa de líneas finas (tipo guilloché), sello circular con el nivel,
-   dos líneas de firma, la escalera de niveles y el QR con su código. Sin escudos ni nombres de instituciones reales */
+   dos líneas de firma, la escalera de niveles y el QR con su código. El escudo del Ejército solo sale si config.json trae
+   "escudo" (la imagen oficial, sin retocar), y solo cuando el Ejército autorice su uso; si no, va el sello del programa */
+function loadImg(src){ return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
 async function drawCert(L, e){
   const qrcode = await qrLib();
   const qr = qrcode(0, "M"); qr.addData(verifyUrl(L, e)); qr.make();
   await certFonts();
+  const crest = await cfg().then(c => c.escudo ? loadImg(c.escudo) : null).catch(() => null);
   const Wd = 2200, Ht = 1700, cv = D.createElement("canvas"); cv.width = Wd; cv.height = Ht;
   const x = cv.getContext("2d"), w = isObj(e.who) ? e.who : prof(), cx = Wd / 2;
   const NAVY = "#14284B", TEAL = "#1D6B63", INK = "#2B2F36", GRAY = "#5B6068", PAPER = "#FBF8F1", RULE = "rgba(20,40,75,.35)";
@@ -288,9 +291,12 @@ async function drawCert(L, e){
     x.font = big.f; x.fillStyle = big.col; x.fillText(big.t, sx, sy + 4);
     x.restore();
   };
-  seal(cx, 262, 108, 60, "· PROGRAMA DE IDIOMAS · VOCABULARIO ", {t: "V", f: CAPS(64), col: NAVY});
+  if(crest){   /* el escudo oficial tal cual: solo se escala, sin recortes ni colores */
+    const k = Math.min(250 / crest.naturalWidth, 250 / crest.naturalHeight), cw = crest.naturalWidth * k, ch = crest.naturalHeight * k;
+    x.drawImage(crest, cx - cw / 2, 262 - ch / 2, cw, ch);
+  } else seal(cx, 262, 108, 60, "· PROGRAMA DE IDIOMAS · VOCABULARIO ", {t: "V", f: CAPS(64), col: NAVY});
   /* encabezado */
-  text("PROGRAMA DE IDIOMAS PARA SOLDADOS", cx, 438, CAPS(32), TEAL, "center", 8);
+  text(crest ? "EJÉRCITO NACIONAL DE COLOMBIA · PROGRAMA DE IDIOMAS" : "PROGRAMA DE IDIOMAS PARA SOLDADOS", cx, 438, CAPS(32), TEAL, "center", 8);
   line(cx - 420, 464, cx - 30, 464, RULE, 2); line(cx + 30, 464, cx + 420, 464, RULE, 2);
   x.fillStyle = NAVY; x.beginPath(); x.moveTo(cx, 455); x.lineTo(cx + 9, 464); x.lineTo(cx, 473); x.lineTo(cx - 9, 464); x.closePath(); x.fill();
   text("Certificado de Nivel de Idioma", cx, 560, CAPS(82), NAVY, "center", 2);
