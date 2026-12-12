@@ -5,8 +5,10 @@
 - ?sitio=soldados: colores y fila «¿Eres soldado?» en Hoy, sin abrir nada.
 - El código (de una lista de prueba, mismo PBKDF2 que tools/soldados/codes.py): uno malo se rechaza; uno bueno, tras la
   Puerta, abre el danés y lo de soldados. Uno quitado de la lista apaga el modo al arrancar.
-- El examen: lecciones y datos que piden, un solo intento (luego espera 30 días), nivel por niveles aprobados seguidos,
-  envío a la Hoja (POST capturado), certificado PDF y examen que se corrige solo al acabarse el tiempo."""
+- El examen lo pone y lo califica la Hoja (aquí, una Hoja de mentira en Python: _Sheet): lecciones y datos que pide la
+  app, clave del supervisor (mala, usada), preguntas sin respuestas, nota de la Hoja, un solo intento, certificado PDF,
+  entrega al acabarse el tiempo y entrega pendiente sin conexión. El script de verdad se prueba en
+  tests/soldados/apps_script_test.js."""
 from __future__ import annotations
 
 import hashlib
@@ -25,21 +27,63 @@ def _h(code):
     return hashlib.pbkdf2_hmac("sha256", n.encode(), SALT.encode(), ITER, 32).hex()
 
 
-def _page(codes=(GOOD,), sheet=SHEET, posts=None, **kw):
-    """Página sin el atajo de las pruebas: el modo lo decide la partida. codes.json y config.json de prueba; los POST a
-    la Hoja se guardan en posts."""
+class _Sheet:
+    """La app web de la Hoja, de mentira: clave GOODKE (una vez) y USED00 (ya usada); 36 preguntas cuya respuesta buena
+    es siempre la opción 1; califica como el Apps Script (4 de 6 por nivel, seguidos desde A1)."""
+
+    def __init__(self):
+        self.posts, self.used, self.att, self.down = [], {"USED00"}, {}, False
+
+    def __call__(self, route):
+        req = route.request
+        if req.method != "POST":
+            return route.fulfill(status=200, content_type="application/json", body='{"ok":true,"found":false}')
+        if self.down:
+            return route.abort()
+        d = json.loads(req.post_data)
+        self.posts.append(d)
+        out = {"ok": False, "why": "accion"}
+        if d["action"] == "start":
+            if any(a["ced"] == d["cedula"] and a["lang"] == d["idioma"] for a in self.att.values()):
+                out = {"ok": False, "why": "wait", "next": 1e13}
+            elif d["clave"] in self.used:
+                out = {"ok": False, "why": "usada"}
+            elif d["clave"] != "GOODKE":
+                out = {"ok": False, "why": "clave"}
+            else:
+                self.used.add(d["clave"])
+                i = f"VC-TEST{len(self.att)}-ABCDE"
+                self.att[i] = {"ced": d["cedula"], "lang": d["idioma"]}
+                qs = [{"k": "g", "lv": lv, "s": f"I ___ {lv}-{n}.", "o": ["is", "am", "are"]} if n < 3 else
+                      {"k": "v", "lv": lv, "es": f"palabra {lv}{n}", "o": ["w0", "w1", "w2", "w3"], "ipa": ["/a/", "/b/", "/c/", "/d/"]}
+                      for lv in LV for n in range(6)]
+                out = {"ok": True, "id": i, "left": 30 * 60e3, "qs": qs}
+        elif d["action"] == "submit":
+            det = {lv: [0, 6] for lv in LV}
+            for k, a in enumerate(d["ans"]):
+                if a == 1:
+                    det[LV[k // 6]][0] += 1
+            lv = ""
+            for x in LV:
+                if det[x][0] >= 4:
+                    lv = x
+                else:
+                    break
+            out = {"ok": True, "id": d["id"], "lv": lv, "right": sum(v[0] for v in det.values()), "tot": 36, "det": det,
+                   "estado": "Válido", "n": 1, "at": 1773219600000}
+        route.fulfill(status=200, content_type="application/json", body=json.dumps(out))
+
+
+def _page(codes=(GOOD,), sheet=SHEET, fake=None, **kw):
+    """Página sin el atajo de las pruebas: el modo lo decide la partida. codes.json y config.json de prueba; la Hoja
+    es fake (un _Sheet)."""
     page = C.new_page("phone", soldier=None, **kw)
     body = json.dumps({"v": 1, "salt": SALT, "iter": ITER, "codes": {_h(c): "Batallón de prueba" for c in codes}})
     page.context.route("**/data/soldados/codes.json", lambda r: r.fulfill(status=200, content_type="application/json", body=body))
     cfg = json.loads((C.ROOT / "data" / "soldados" / "config.json").read_text(encoding="utf-8"))
     cfg["sheetUrl"] = sheet
     page.context.route("**/data/soldados/config.json", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(cfg)))
-
-    def _sheet(r):
-        if posts is not None and r.request.method == "POST":
-            posts.append(json.loads(r.request.post_data))
-        r.fulfill(status=200, content_type="application/json", body='{"ok":true}')
-    page.context.route(SHEET + "*", _sheet)
+    page.context.route(SHEET + "*", fake or _Sheet())
     return page
 
 
@@ -55,12 +99,25 @@ def _keys(soldier=None, lang="english", lessons=0, topic=None):
     return k
 
 
+def _exam_keys(lessons=10, prof=True):
+    s = {"c": GOOD, "u": "Batallón de prueba", "at": 1}
+    if prof:
+        s["p"] = {"nombre": "Juan Pérez Gómez", "cedula": "1012345678", "grado": "Soldado profesional"}
+    return _keys(soldier=s, lessons=lessons)
+
+
 def _gate_open(page):
     page.evaluate("() => sessionStorage.setItem('vocab:gate', String(Date.now() + 4 * 60e3))")
 
 
 def _rec(page):
     return json.loads(C.storage(page).get("soldier") or "{}")
+
+
+def _begin(page, key="GOODKE"):
+    page.click('[data-ask="english"]')
+    page.fill('.sd-rules [data-key]', key)
+    page.click('[data-go="english"]')
 
 
 def test_without_code_soldier_things_do_not_exist():
@@ -161,13 +218,6 @@ def test_revoked_code_switches_off():
         page.context.close()
 
 
-def _exam_keys(lessons=10, prof=True):
-    s = {"c": GOOD, "u": "Batallón de prueba", "at": 1}
-    if prof:
-        s["p"] = {"nombre": "Juan Pérez Gómez", "cedula": "1012345678", "grado": "Soldado profesional"}
-    return _keys(soldier=s, lessons=lessons)
-
-
 def test_exam_needs_lessons_and_profile():
     page = _page()
     try:
@@ -187,64 +237,93 @@ def test_exam_needs_lessons_and_profile():
         page.context.close()
 
 
-def test_exam_one_attempt_level_sheet_and_pdf():
-    posts = []
-    page = _page(posts=posts)
+def test_no_sheet_no_exam():
+    page = _page(sheet="")
     try:
         C.seed(page, _exam_keys(), "#/soldado")
-        page.click('[data-ask="english"]')
+        assert "active su registro" in page.inner_text('[data-lang-card="english"]')
+        assert not page.query_selector('[data-ask="english"]')
+    finally:
+        page.context.close()
+
+
+def test_exam_supervisor_key_level_and_pdf():
+    fake = _Sheet()
+    page = _page(fake=fake)
+    try:
+        C.seed(page, _exam_keys(), "#/soldado")
+        _begin(page, "NOPE00")
+        page.wait_for_function("document.querySelector('.sd-rules [data-msg]').textContent.includes('no existe')")
+        page.fill('.sd-rules [data-key]', "used00")
+        assert page.input_value('.sd-rules [data-key]') == "USED00"
+        page.click('[data-go="english"]')
+        page.wait_for_function("document.querySelector('.sd-rules [data-msg]').textContent.includes('ya se usó')")
+        assert "cur" not in _rec(page)
+        page.fill('.sd-rules [data-key]', "GOODKE")
         page.click('[data-go="english"]')
         page.wait_for_selector("#sd-exam")
         cur = _rec(page)["cur"]
-        assert len(cur["qs"]) == 36 and [q["lv"] for q in cur["qs"]] == [lv for lv in LV for _ in range(6)]
-        assert all(0 <= q["a"] < len(q["o"]) for q in cur["qs"])
-        # B1: todo bien hasta B1; en B2 solo 3 de 6 (no llega a 4)
-        for i, q in enumerate(cur["qs"]):
-            good = LV.index(q["lv"]) <= 2 or (q["lv"] == "B2" and i % 6 < 3)
-            pick = q["a"] if good else (q["a"] + 1) % len(q["o"])
+        assert len(cur["qs"]) == 36 and all("a" not in q for q in cur["qs"]), "las respuestas no llegan al aparato"
+        st = fake.posts[-1]
+        assert st["action"] == "start" and st["cedula"] == "1012345678" and st["idioma"] == "en" and st["unidad"] == "Batallón de prueba", st
+        # bien hasta B1; en B2 solo 3 de 6
+        for i in range(36):
             page.wait_for_function(f"() => (JSON.parse(localStorage.getItem('soldier')).cur || {{ans: []}}).ans.length === {i} && !!document.querySelector('#sd-exam [data-o]')")
-            page.click(f'#sd-exam [data-o="{pick}"]')
+            page.click(f'#sd-exam [data-o="{1 if i < 18 or (18 <= i < 24 and i % 6 < 3) else 0}"]')
         page.wait_for_selector("#sd-res", timeout=8000)
-        assert "B1" in page.inner_text("#sd-big") if page.query_selector("#sd-big") else "B1" in page.inner_text("#sd-res")
+        sub = fake.posts[-1]
+        assert sub["action"] == "submit" and sub["id"] == cur["id"] and len(sub["ans"]) == 36, sub
+        assert "B1" in page.inner_text("#sd-res")
         r = _rec(page)
         e = r["ex"]["english"][0]
-        assert "cur" not in r and e["lv"] == "B1" and e["ok"] == 21 and e["tot"] == 36, e
-        page.wait_for_function("() => (JSON.parse(localStorage.getItem('soldier')).ex.english[0].sent || 0) > 0", timeout=8000)
-        assert posts and posts[0]["id"] == e["id"] and posts[0]["nivel"] == "B1" and posts[0]["cedula"] == "1012345678", posts
-        assert posts[0]["idioma"] == "Inglés" and posts[0]["unidad"] == "Batallón de prueba"
-        # un solo intento: el siguiente, en 30 días
+        assert "cur" not in r and e["lv"] == "B1" and e["ok"] == 21 and e["estado"] == "Válido", e
         C.goto(page, "#/soldado")
         card = page.inner_text('[data-lang-card="english"]')
         assert "próximo examen se abre" in card and not page.query_selector('[data-ask="english"]'), card
-        assert page.evaluate("vocabSoldier.canTake('english', {days: 30, minLessons: 10, moreLessons: 5}).why") == "wait"
-        # el certificado
         info = page.evaluate("""async id => { const e = vocabSoldier.exams('english').find(x => x.id === id);
           const b = await vocabSoldier.certPdf('english', e); const t = new TextDecoder('latin1').decode(new Uint8Array(await b.arrayBuffer()));
           return {size: b.size, head: t.slice(0, 8), tail: t.slice(-6), img: t.includes('/DCTDecode'), url: vocabSoldier.verifyUrl('english', e)}; }""", e["id"])
         assert info["head"].startswith("%PDF-1.4") and info["tail"].strip().endswith("%%EOF") and info["img"] and info["size"] > 30000, info
-        assert "verificar.html?id=" + e["id"] in info["url"] and "n=B1" in info["url"] and "l=en" in info["url"], info["url"]
+        assert "verificar.html?id=" + e["id"] in info["url"] and "n=B1" in info["url"], info["url"]
         assert not C.errors(page), C.errors(page)
     finally:
         page.context.close()
 
 
-def test_exam_time_runs_out_and_is_graded():
-    page = _page()
+def test_sheet_says_wait():
+    fake = _Sheet()
+    fake.att["VC-OLD"] = {"ced": "1012345678", "lang": "en"}
+    page = _page(fake=fake)
     try:
         C.seed(page, _exam_keys(), "#/soldado")
-        page.click('[data-ask="english"]')
-        page.click('[data-go="english"]')
+        _begin(page)
+        page.wait_for_function("document.querySelector('.sd-rules [data-msg]').textContent.includes('un intento cada mes')")
+        assert _rec(page)["wait"]["english"] == 1e13
+    finally:
+        page.context.close()
+
+
+def test_time_runs_out_and_offline_delivery_waits():
+    fake = _Sheet()
+    page = _page(fake=fake)
+    try:
+        C.seed(page, _exam_keys(), "#/soldado")
+        _begin(page)
         page.wait_for_selector("#sd-exam")
-        cur = _rec(page)["cur"]
         for i in range(3):
             page.wait_for_function(f"() => JSON.parse(localStorage.getItem('soldier')).cur.ans.length === {i}")
-            page.click(f'#sd-exam [data-o="{cur["qs"][i]["a"]}"]')
+            page.click('#sd-exam [data-o="1"]')
         C.goto(page, "#/")
+        fake.down = True
         page.clock.fast_forward(31 * 60 * 1000)
         C.goto(page, "#/soldado")
-        page.wait_for_function("() => { const s = JSON.parse(localStorage.getItem('soldier')); return !s.cur && s.ex && s.ex.english && s.ex.english.length === 1; }", timeout=8000)
-        e = _rec(page)["ex"]["english"][0]
-        assert e["ok"] == 3 and e["lv"] == "", e
+        page.wait_for_function("() => { const c = JSON.parse(localStorage.getItem('soldier')).cur; return c && c.done > 0; }", timeout=8000)
+        page.wait_for_function("() => document.querySelector('[data-lang-card=\"english\"]') && document.querySelector('[data-lang-card=\"english\"]').textContent.includes('falta entregarlo')", timeout=8000)
+        fake.down = False
+        page.click('[data-send]')
+        page.wait_for_selector("#sd-res", timeout=8000)
+        r = _rec(page)
+        assert "cur" not in r and r["ex"]["english"][0]["ok"] == 3 and fake.posts[-1]["ans"] == [1, 1, 1], fake.posts[-1]
     finally:
         page.context.close()
 

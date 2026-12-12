@@ -7,13 +7,14 @@
    · Con el modo encendido (soldierOn() de index.html): el danés en el menú de idioma, las jergas y los deportes de
      combate en la hoja de temas, los juegos de soldados (js/games.js), la Zona Soldado (#/soldado: datos del soldado,
      certificación, alfabeto OTAN) y su fila en Hoy. Sin él, nada de eso aparece.
-   · Certificación (plan A, sin servidor propio): un examen por idioma con nivel MCER (A1-C2), de un solo intento, cada
-     `days` días y tras `minLessons` lecciones del camino (después, `moreLessons` más). perLevel preguntas por nivel
-     (la mitad de gramática de data/grammar_<ab>.json y la otra de vocabulario de data/soldados/bank-<ab>.json), con
-     `minutes` minutos. El examen empieza guardado en la partida ("cur"): salir no lo repite, el tiempo sigue corriendo
-     y, acabado el tiempo, se corrige con lo contestado. El resultado va a la Hoja de Google del Ejército (sheetUrl de
-     data/soldados/config.json: una app web de Apps Script, tools/soldados/apps-script.gs) y sale un certificado en PDF
-     con un QR a verificar.html, que lo comprueba en esa Hoja. Lo que no se pudo enviar se reintenta solo.
+   · Certificación (plan A, sin servidor propio): la pone y la califica la Hoja de Google del Ejército (sheetUrl de
+     data/soldados/config.json: app web de Apps Script, tools/soldados/apps-script.gs). Las respuestas nunca llegan al
+     aparato. Para empezar hace falta la clave de un solo uso que el supervisor saca ese día en la Hoja; la Hoja controla
+     un intento por cédula e idioma cada `days` días. La app solo abre el botón tras `minLessons` lecciones del camino
+     (después, `moreLessons` más) y con nombre, cédula y grado. El examen (36 preguntas sin respuestas, con su límite)
+     queda en la partida ("cur"): salir no lo repite y el tiempo sigue corriendo; al acabarse se cierra y se entrega lo
+     contestado; sin red, se entrega solo después (la Hoja no cuenta lo que llega más de 10 minutos tarde). Con la nota
+     sale un certificado en PDF con un QR a verificar.html, que lo comprueba en la Hoja.
    · html[data-site=soldados] (soldados.<dominio>, index.html): solo cambia colores y la portada; el acceso lo da el
      código. */
 (() => {
@@ -47,8 +48,6 @@ const emit = (e, d) => { try{ bus.emit(e, d); }catch(err){} };
 const say1 = (t, icon) => { try{ if(typeof toast === "function") toast(t, icon); }catch(e){} };
 const haptic = k => { try{ if(W.G && typeof G.haptic === "function") G.haptic(k); }catch(e){} };
 const VER = (() => { try{ const s = D.currentScript && D.currentScript.src, m = s && /[?&]v=([^&#]+)/.exec(s); return m ? m[1] : ""; }catch(e){ return ""; } })();
-const rnd = n => { try{ const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }catch(e){ return Math.floor(Math.random() * n); } };
-function shuffle(a){ a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const testMode = () => W.__vocabSoldier === true;
 
 /* ---------- el registro ("soldier" en la partida) ---------- */
@@ -121,105 +120,78 @@ async function recheck(){
   say1("Tu código de unidad ya no está activo. Pide uno nuevo a tu comandante.", IC("shield-check", "bold", 20));
 }
 
-/* ---------- el examen ---------- */
-const jsonP = {};
-function getJson(u){ if(!jsonP[u]) jsonP[u] = fetch(u).then(r => r.ok ? r.json() : Promise.reject(new Error(`${u} ${r.status}`))).catch(e => { delete jsonP[u]; throw e; }); return jsonP[u]; }
-/* {ok, why, next?, need?, have?} para presentar el examen de L */
+/* ---------- el examen (lo pone y lo califica la Hoja del Ejército) ---------- */
+/* {ok, why, next?, need?, have?} para presentar el examen de L (lo que la app puede saber; la Hoja manda: clave del
+   supervisor, un intento por cédula e idioma cada `days` días) */
 function canTake(L, c){
   const s = rec(), ex = exams(L), last = ex[ex.length - 1], have = lessons(L);
   if(isObj(s.cur)) return s.cur.lang === L ? {ok: false, why: "cur"} : {ok: false, why: "other"};
-  if(last && Date.now() - (+last.at || 0) < c.days * DAY) return {ok: false, why: "wait", next: (+last.at || 0) + c.days * DAY};
+  const wait = Math.max(last ? (+last.at || 0) + c.days * DAY : 0, +((isObj(s.wait) ? s.wait : {})[L]) || 0);
+  if(wait > Date.now()) return {ok: false, why: "wait", next: wait};
   const need = last ? (+last.lessons || 0) + c.moreLessons : c.minLessons;
   if(have < need) return {ok: false, why: "lessons", need, have};
+  if(!c.sheetUrl) return {ok: false, why: "nosheet"};
   if(!profOK()) return {ok: false, why: "profile"};
   return {ok: true};
 }
-async function build(L, c){
-  const ab = AB[L];
-  const [gram, bank] = await Promise.all([getJson(`data/grammar_${ab}.json`), getJson(`data/soldados/bank-${ab}.json`)]);
-  const qs = [];
-  for(const lv of LV){
-    const nG = Math.floor(c.perLevel / 2), nV = c.perLevel - nG;
-    const gq = (Array.isArray(gram[lv]) ? gram[lv] : []).flatMap(t => Array.isArray(t.q) ? t.q : [])
-      .filter(q => q && typeof q.s === "string" && Array.isArray(q.o) && q.o.length >= 2 && q.o[q.a] != null);
-    shuffle(gq).slice(0, nG).forEach(q => {
-      const o = shuffle(q.o.map((t, i) => ({t: String(t), ok: i === q.a})));
-      qs.push({k: "g", lv, s: q.s, o: o.map(x => x.t), a: o.findIndex(x => x.ok)});
-    });
-    const pool = Array.isArray(bank[lv]) ? bank[lv].filter(x => x && x.w && x.es) : [];
-    shuffle(pool).slice(0, nV).forEach(x => {
-      const others = shuffle(pool.filter(y => y.w !== x.w && y.es !== x.es)).slice(0, 3);
-      const o = shuffle([x, ...others]);
-      qs.push({k: "v", lv, es: x.es, o: o.map(y => y.w), ipa: o.map(y => y.ipa || ""), a: o.indexOf(x)});
-    });
+/* una llamada a la app web de la Hoja (Apps Script): POST con texto plano (sin preflight) y respuesta JSON */
+async function api(body){
+  const c = await cfg();
+  if(!c.sheetUrl) throw new Error("nosheet");
+  const r = await fetch(c.sheetUrl, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(body), redirect: "follow"});
+  if(!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+const who = () => { const p = prof(); return {nombre: String(p.nombre || "").trim(), cedula: String(p.cedula || ""), grado: p.grado || "", unidad: rec().u || ""}; };
+/* empezar con la clave del supervisor: {ok} o {ok: false, why: clave | usada | wait | banco | datos | red} */
+async function start(L, clave){
+  const c = await cfg(), t = canTake(L, c);
+  if(!t.ok) return {ok: false, why: t.why};
+  let r;
+  try{ r = await api(Object.assign({action: "start", clave: norm(clave), idioma: AB[L], app: "v" + VER}, who())); }
+  catch(e){ return {ok: false, why: "red"}; }
+  if(!r || !r.ok){
+    if(r && r.why === "wait" && +r.next) put({wait: Object.assign({}, isObj(rec().wait) ? rec().wait : {}, {[L]: +r.next})});
+    return {ok: false, why: (r && r.why) || "red"};
   }
-  return qs;
+  if(!Array.isArray(r.qs) || !r.qs.length || typeof r.id !== "string") return {ok: false, why: "red"};
+  put({cur: {lang: L, id: r.id, at: Date.now(), dl: Date.now() + Math.max(60e3, +r.left || c.minutes * 60e3), qs: r.qs, ans: [], lessons: lessons(L)}});
+  return {ok: true};
 }
-const certId = () => { const A = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"; let s = ""; for(let i = 0; i < 10; i++) s += A[rnd(A.length)]; return "VC-" + s.slice(0, 5) + "-" + s.slice(5); };
-async function start(L){
-  const c = await cfg(), ok = canTake(L, c);
-  if(!ok.ok) return false;
-  const qs = await build(L, c);
-  if(qs.length < LV.length) throw new Error("No se pudo preparar el examen.");
-  put({cur: {lang: L, id: certId(), at: Date.now(), min: c.minutes, qs, ans: [], lessons: lessons(L)}});
-  return true;
+const deadline = cur => +cur.dl || ((+cur.at || 0) + DEF.minutes * 60e3);
+/* entregar: se cierra el examen en el aparato (ya no se contesta más) y la Hoja lo califica. Sin conexión queda
+   «por entregar» y se reintenta solo (al volver la red, al abrir la app o la Zona Soldado) */
+let submitting = null;
+function finish(){
+  if(!submitting) submitting = (async () => {
+    const s = rec(), cur = s.cur; if(!isObj(cur)) return null;
+    if(!cur.done) put({cur: Object.assign({}, cur, {done: Date.now()})});
+    let r;
+    try{ r = await api(Object.assign({action: "submit", id: cur.id, ans: cur.ans || []}, who())); }
+    catch(e){ return null; }
+    if(!r || !r.ok){
+      if(r && r.why === "intento"){ put({cur: undefined}); return null; }   /* la Hoja no lo conoce: no hay nada que entregar */
+      return null;
+    }
+    const e = {id: cur.id, at: +r.at || cur.at, end: cur.done || Date.now(), lv: LV.includes(r.lv) ? r.lv : "", ok: +r.right || 0, tot: +r.tot || 0,
+      det: isObj(r.det) ? r.det : {}, estado: String(r.estado || ""), n: +r.n || 1, lessons: cur.lessons || lessons(cur.lang), sent: Date.now(),
+      who: Object.assign({}, prof(), {u: rec().u || ""})};
+    const ex = Object.assign({}, isObj(rec().ex) ? rec().ex : {});
+    ex[cur.lang] = [...exams(cur.lang).filter(x => x.id !== e.id), e];
+    put({ex, cur: undefined});
+    emit("soldier-exam", {lang: cur.lang, lv: e.lv, id: e.id, estado: e.estado});
+    return {L: cur.lang, e};
+  })().finally(() => { submitting = null; });
+  return submitting;
 }
-const deadline = cur => (+cur.at || 0) + (+cur.min || DEF.minutes) * 60e3;
-/* corregir: por nivel, aciertos de perLevel; el nivel es el último de los que se aprueban seguidos desde A1 */
-function grade(cur, c){
-  const det = {};
-  LV.forEach(lv => { det[lv] = [0, 0]; });
-  (cur.qs || []).forEach((q, i) => { if(!det[q.lv]) return; det[q.lv][1]++; if(cur.ans[i] === q.a) det[q.lv][0]++; });
-  let lv = "";
-  for(const x of LV){ const [ok, tot] = det[x]; if(tot && ok >= Math.min(c.passPerLevel, tot)) lv = x; else break; }
-  const ok = LV.reduce((n, x) => n + det[x][0], 0), tot = LV.reduce((n, x) => n + det[x][1], 0);
-  return {lv, ok, tot, det};
-}
-async function finish(){
-  const s = rec(), cur = s.cur; if(!isObj(cur)) return null;
-  const c = await cfg(), g = grade(cur, c), end = Math.min(Date.now(), deadline(cur));
-  const n = exams(cur.lang).length + 1;
-  const e = {id: cur.id, at: cur.at, end, lv: g.lv, ok: g.ok, tot: g.tot, det: g.det, lessons: cur.lessons || lessons(cur.lang), n, sent: 0,
-    who: Object.assign({}, prof(), {u: s.u || ""})};
-  const ex = Object.assign({}, isObj(s.ex) ? s.ex : {});
-  ex[cur.lang] = [...exams(cur.lang).filter(x => x.id !== e.id), e];
-  put({ex, cur: undefined});
-  emit("soldier-exam", {lang: cur.lang, lv: e.lv, id: e.id});
-  sendAll();
-  return {L: cur.lang, e};
-}
-/* un examen a medias con el tiempo acabado se corrige con lo contestado */
-async function settle(){ const cur = rec().cur; if(isObj(cur) && Date.now() >= deadline(cur)) await finish(); }
+/* un examen sin tiempo o cerrado y sin entregar se entrega ahora */
+async function settle(){ const cur = rec().cur; if(isObj(cur) && (cur.done || Date.now() >= deadline(cur))) await finish(); }
+addEventListener("online", () => { if(on()) settle().then(() => { if(hp() === "soldado") paint(); }).catch(() => {}); });
 
-/* ---------- la Hoja del Ejército ---------- */
+const valid = e => e.estado === "Válido";
 const lvText = lv => lv ? `${lv} · ${LV_ES[lv]}` : "Sin nivel (por debajo de A1)";
 const dateEs = t => { try{ return new Date(t).toLocaleDateString("es-CO", {day: "numeric", month: "long", year: "numeric"}); }catch(e){ return new Date(t).toISOString().slice(0, 10); } };
 const isoDay = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-function payload(L, e, c){
-  const w = isObj(e.who) ? e.who : prof();
-  return {id: e.id, at: new Date(e.at).toISOString(), nombre: String(w.nombre || "").trim(), cedula: String(w.cedula || ""), grado: w.grado || "",
-    unidad: w.u || rec().u || "", idioma: langName(L), nivel: e.lv || "Sin nivel", correctas: e.ok, total: e.tot,
-    detalle: LV.map(x => `${x} ${(e.det[x] || [0, 0])[0]}/${(e.det[x] || [0, 0])[1]}`).join(" · "),
-    minutos: Math.max(1, Math.round(((+e.end || e.at) - e.at) / 60e3)), intento: e.n || 1, days: c.days, app: "v" + VER};
-}
-let sending = false;
-async function sendAll(){
-  if(sending || navigator.onLine === false) return;
-  sending = true;
-  try{
-    const c = await cfg(); if(!c.sheetUrl) return;
-    for(const L of langs()) for(const e of exams(L)){
-      if(e.sent) continue;
-      try{
-        await fetch(c.sheetUrl, {method: "POST", mode: "no-cors", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(payload(L, e, c))});
-        const ex = Object.assign({}, rec().ex);
-        ex[L] = exams(L).map(x => x.id === e.id ? Object.assign({}, x, {sent: Date.now()}) : x);
-        put({ex});
-      }catch(err){ console.warn("[soldado] no se pudo enviar", e.id, err && err.message); return; }
-    }
-  }finally{ sending = false; }
-}
-addEventListener("online", () => { sendAll(); });
 
 /* ---------- el certificado (PDF hecho en el navegador: el dibujo en un lienzo, como JPEG dentro del PDF) ---------- */
 let qrP = null;
@@ -306,7 +278,7 @@ async function certPdf(L, e){
   return pdfFromJpeg(jpg, 792, 612, cv.width, cv.height, `Certificado ${e.lv || ""} ${langName(L)} ${e.id}`);
 }
 async function download(L, id, btn){
-  const e = exams(L).find(x => x.id === id); if(!e) return;
+  const e = exams(L).find(x => x.id === id); if(!e || !valid(e)) return;
   if(btn) btn.disabled = true;
   try{
     const blob = await certPdf(L, e), url = URL.createObjectURL(blob);
@@ -441,14 +413,18 @@ function wireProfile(){
 }
 function langCard(L, c){
   const ex = exams(L), last = ex[ex.length - 1], t = canTake(L, c), have = lessons(L);
-  const lastHtml = last ? `<span class="sd-lvl">${h(lvText(last.lv))}</span><p>Último examen: ${h(dateEs(last.at))} · ${last.ok} de ${last.tot}${last.sent ? "" : c.sheetUrl ? " · por enviar al registro" : ""}</p>` : "";
+  const lastHtml = last ? `<span class="sd-lvl">${h(lvText(last.lv))}</span><p>Último examen: ${h(dateEs(last.at))} · ${last.ok} de ${last.tot}${valid(last) ? "" : " · " + h(last.estado || "no cuenta")}</p>` : "";
   const why = t.ok ? `Listo para presentar el examen.` : t.why === "wait" ? `El próximo examen se abre el ${dateEs(t.next)}.`
     : t.why === "lessons" ? `Haz ${t.need - t.have} ${t.need - t.have === 1 ? "lección" : "lecciones"} más del camino para abrir el examen (llevas ${t.have}).`
-    : t.why === "profile" ? "Completa tus datos para presentar el examen." : t.why === "cur" ? "Tienes un examen empezado." : "Termina primero el examen que tienes empezado.";
+    : t.why === "profile" ? "Completa tus datos para presentar el examen."
+    : t.why === "nosheet" ? "La certificación se abre cuando tu unidad active su registro."
+    : t.why === "cur" ? (isObj(rec().cur) && rec().cur.done ? "Tu examen está terminado y falta entregarlo al registro." : "Tienes un examen empezado.")
+    : "Termina primero el examen que tienes empezado.";
   const acts = [];
-  if(t.why === "cur") acts.push(`<a class="glass-btn glass-btn--pri" href="#/soldado/examen">${IC("play", "fill", 18)}Seguir el examen</a>`);
+  if(t.why === "cur") acts.push(isObj(rec().cur) && rec().cur.done ? `<button type="button" class="glass-btn glass-btn--pri" data-send>${IC("paper-plane-tilt", "bold", 18)}Entregar ahora</button>`
+    : `<a class="glass-btn glass-btn--pri" href="#/soldado/examen">${IC("play", "fill", 18)}Seguir el examen</a>`);
   else if(t.ok) acts.push(`<button type="button" class="glass-btn glass-btn--pri" data-ask="${h(L)}">${IC("seal-check", "bold", 18)}Presentar examen</button>`);
-  if(last) acts.push(`<button type="button" class="glass-btn" data-pdf="${h(L)}" data-id="${h(last.id)}">${IC("download-simple", "bold", 18)}Certificado PDF</button>`);
+  if(last && valid(last) && last.lv) acts.push(`<button type="button" class="glass-btn" data-pdf="${h(L)}" data-id="${h(last.id)}">${IC("download-simple", "bold", 18)}Certificado PDF</button>`);
   return `<div class="card sd-card" data-lang-card="${h(L)}"><div class="sd-lang"><span class="flag" aria-hidden="true">${flag(L)}</span>
       <div class="sd-lt"><h3>${h(langName(L))}</h3>${lastHtml}<p>${h(why)}</p>${!last && !t.ok && t.why !== "lessons" ? `<p>Lecciones hechas: ${have}.</p>` : ""}</div></div>
     ${acts.length ? `<div class="sd-acts">${acts.join("")}</div>` : ""}<div class="sd-ask" hidden></div></div>`;
@@ -488,21 +464,37 @@ function wireMain(){
           <li>${LV.length * CFG.perLevel} preguntas, de A1 a C2, y ${CFG.minutes} minutos.</li>
           <li>Un solo intento: el próximo será dentro de ${CFG.days} días.</li>
           <li>Si sales, el tiempo sigue corriendo. Al acabar el tiempo se corrige con lo que hayas contestado.</li>
+          <li>Se presenta delante de tu supervisor: él te da la clave de hoy, que sirve para un solo examen.</li>
           <li>Hazlo tú solo, sin ayuda ni traductor.</li></ul>
+        <label class="sd-f"><span>Clave del supervisor</span><input class="sd-in code" data-key maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="XXXXXX"></label>
         <div class="sd-acts"><button type="button" class="glass-btn glass-btn--pri" data-go="${h(L)}">${IC("play", "fill", 18)}Empezar ahora</button>
-          <button type="button" class="glass-btn" data-no>Ahora no</button></div></div>`;
-      const g = a.querySelector("[data-go]"); try{ g.focus({preventScroll: false}); }catch(err){}
+          <button type="button" class="glass-btn" data-no>Ahora no</button></div><p class="sd-msg" data-msg role="status" aria-live="polite"></p></div>`;
+      const k = a.querySelector("[data-key]");
+      k.addEventListener("input", () => { const v = norm(k.value).slice(0, 6); if(v !== k.value) k.value = v; });
+      k.addEventListener("keydown", ev => { if(ev.key === "Enter"){ ev.preventDefault(); a.querySelector("[data-go]").click(); } });
+      try{ k.focus({preventScroll: false}); }catch(err){}
       return;
     }
     if(e.target.closest("[data-no]")){ const a = e.target.closest(".sd-ask"); a.hidden = true; a.innerHTML = ""; return; }
+    if(e.target.closest("[data-send]")){ const b = e.target.closest("[data-send]"); b.disabled = true; const r = await finish(); if(r) navTo(resultHash(r)); else { paintCert(); say1("No se pudo entregar. Revisa la conexión: se volverá a intentar solo.", IC("wifi-slash", "bold", 20)); } return; }
     const go = e.target.closest("[data-go]");
     if(go){
-      go.disabled = true;
-      try{ if(await start(go.dataset.go)) navTo("#/soldado/examen"); else paintCert(); }
-      catch(err){ go.disabled = false; say1(err && err.message || "No se pudo preparar el examen.", IC("warning-circle", "bold", 20)); }
+      const box2 = go.closest(".sd-rules"), k = box2.querySelector("[data-key]"), msg = box2.querySelector("[data-msg]");
+      if(norm(k.value).length !== 6){ msg.textContent = "Escribe la clave de 6 letras y números que te da tu supervisor."; msg.classList.add("bad"); k.focus(); return; }
+      go.disabled = true; msg.classList.remove("bad"); msg.textContent = "Preparando tu examen…";
+      const r = await start(go.dataset.go, k.value);
+      if(r.ok){ navTo("#/soldado/examen"); return; }
+      go.disabled = false; msg.classList.add("bad"); haptic("error");
+      msg.textContent = START_ERR[r.why] || START_ERR.red;
+      if(r.why === "wait") setTimeout(paintCert, 2500);
     }
   });
 }
+const START_ERR = {clave: "Esa clave no existe o no es de hoy. Pídela a tu supervisor.", usada: "Esa clave ya se usó. Pide otra a tu supervisor.",
+  wait: "Ya presentaste este examen hace poco. Solo hay un intento cada mes.", banco: "El registro de tu unidad aún no tiene preguntas. Avísale a tu supervisor.",
+  datos: "Revisa tu nombre y tu cédula en «Tus datos».", nosheet: "La certificación se abre cuando tu unidad active su registro.",
+  red: "No hay conexión con el registro. Revisa internet y vuelve a intentarlo."};
+const resultHash = r => `#/soldado/resultado/${encodeURIComponent(r.L)}/${encodeURIComponent(r.e.id)}`;
 const navTo = hsh => { if(typeof W.navTo === "function") W.navTo(hsh); else location.hash = hsh; };
 
 /* el examen, pregunta a pregunta (sin volver atrás ni ver si acertó) */
@@ -513,7 +505,7 @@ function examPaint(){
   const cur = rec().cur, a = app(); if(!a) return;
   if(!isObj(cur)){ location.replace("#/soldado"); return; }
   const i = (cur.ans || []).length, q = cur.qs[i];
-  if(!q || Date.now() >= deadline(cur)){ done(); return; }
+  if(cur.done || !q || Date.now() >= deadline(cur)){ done(); return; }
   const n = cur.qs.length, code = (LANGS[cur.lang] || {}).code || "";
   const qt = q.k === "g" ? `<span lang="${h(code)}">${h(q.s).replace(/_{2,}/g, '<span class="bl" aria-label="hueco"></span>')}</span>`
     : `¿Cómo se dice «${h(q.es)}» en ${h(langName(cur.lang).toLowerCase())}?`;
@@ -539,20 +531,28 @@ function examPaint(){
 }
 async function done(){
   clearInterval(tick);
+  const a = app();
+  if(a) a.innerHTML = `<div class="sd"><div class="card sd-res"><h1 class="sd-qt" style="margin:0">Entregando tu examen…</h1><p class="sd-p">El registro lo está calificando.</p></div></div>`;
   const r = await finish();
-  if(r) location.replace(`#/soldado/resultado/${encodeURIComponent(r.L)}/${encodeURIComponent(r.e.id)}`);
-  else location.replace("#/soldado");
+  if(r){ location.replace(resultHash(r)); return; }
+  if(hp() !== "soldado/examen") return;
+  if(a) a.innerHTML = `<div class="sd"><div class="card sd-res" id="sd-pending"><h1 class="sd-qt" style="margin:0">Examen terminado</h1>
+    <p class="sd-p">No se pudo entregar al registro ahora. Tus respuestas están guardadas y se entregarán solas cuando haya internet.</p>
+    <div class="sd-acts" style="justify-content:center"><button type="button" class="glass-btn glass-btn--pri" id="sd-retry">${IC("arrows-clockwise", "bold", 18)}Entregar ahora</button>
+      <a class="glass-btn" href="#/soldado">Zona Soldado</a></div></div></div>`;
+  const b = $("sd-retry"); if(b) b.onclick = () => done();
 }
 function resultHtml(L, e){
   return `<div class="sd"><div class="card sd-res" id="sd-res">
-    <h1 class="sd-qt" style="margin:0">${e.lv ? "¡Examen terminado!" : "Examen terminado"}</h1>
+    <h1 class="sd-qt" style="margin:0">${e.lv && valid(e) ? "¡Examen terminado!" : "Examen terminado"}</h1>
+    ${valid(e) ? "" : `<p class="sd-msg bad">Registrado como «${h(e.estado || "no cuenta")}».</p>`}
     <p class="sd-p">${h(langName(L))} · ${h(dateEs(e.at))}</p>
     <div class="sd-big" aria-label="Tu nivel: ${h(lvText(e.lv))}">${h(e.lv || "—")}</div>
     <p class="sd-p"><b>${h(lvText(e.lv))}</b><br>${e.ok} de ${e.tot} respuestas correctas.</p>
     <div class="sd-steps" aria-label="Aciertos por nivel">${LV.map(x => `<span class="${e.lv && LV.indexOf(x) <= LV.indexOf(e.lv) ? "on" : ""}">${x}<small>${(e.det[x] || [0, 0])[0]}/${(e.det[x] || [0, 0])[1]}</small></span>`).join("")}</div>
-    <p class="sd-p">${e.lv ? "Descarga tu certificado y enséñalo a tu superior: lo puede comprobar con el código QR." : "Sigue con las lecciones del camino: el próximo examen se abre en un mes."}</p>
+    <p class="sd-p">${e.lv && valid(e) ? "Descarga tu certificado y enséñalo a tu superior: lo puede comprobar con el código QR." : "Sigue con las lecciones del camino: el próximo examen se abre en un mes."}</p>
     <div class="sd-acts" style="justify-content:center">
-      <button type="button" class="glass-btn glass-btn--pri" data-pdf="${h(L)}" data-id="${h(e.id)}">${IC("download-simple", "bold", 18)}Certificado PDF</button>
+      ${e.lv && valid(e) ? `<button type="button" class="glass-btn glass-btn--pri" data-pdf="${h(L)}" data-id="${h(e.id)}">${IC("download-simple", "bold", 18)}Certificado PDF</button>` : ""}
       <a class="glass-btn" href="#/soldado">Zona Soldado</a></div>
   </div></div>`;
 }
@@ -590,7 +590,7 @@ async function paint(){
     const L = decodeURIComponent(parts[1] || ""), e = exams(L).find(x => x.id === decodeURIComponent(parts[2] || ""));
     if(!e){ location.replace("#/soldado"); return; }
     a.innerHTML = resultHtml(L, e);
-    a.querySelector("[data-pdf]").onclick = ev => download(L, e.id, ev.currentTarget);
+    const pb = a.querySelector("[data-pdf]"); if(pb) pb.onclick = ev => download(L, e.id, ev.currentTarget);
     return;
   }
   if(parts[0] === "otan"){
@@ -659,8 +659,8 @@ try{ bus.on("soldier", () => { const s = hp().split("/")[0]; if(s !== "soldado" 
 addEventListener("storage", e => { if(e.key === KEY){ try{ renderLangs(); }catch(err){} } });
 /* al arrancar: comprobar el código, corregir un examen que se quedó sin tiempo y enviar lo pendiente */
 cfg().then(c => { CFG = c; }).catch(() => {});
-try{ bus.on("boot", () => { setTimeout(() => { recheck(); if(on()) settle().then(sendAll).catch(e => console.warn("[soldado]", e)); }, 1500); }); }catch(e){}
+try{ bus.on("boot", () => { setTimeout(() => { recheck(); if(on()) settle().catch(e => console.warn("[soldado]", e)); }, 1500); }); }catch(e){}
 
-W.vocabSoldier = Object.freeze({on, rec, activate, deactivate, unitOf, digest, norm, canTake, cfg, start, finish, grade, settle, sendAll,
-  certPdf, verifyUrl, payload, exams, adultHtml});
+W.vocabSoldier = Object.freeze({on, rec, activate, deactivate, unitOf, digest, norm, canTake, cfg, start, finish, settle,
+  certPdf, verifyUrl, exams, adultHtml});
 })();

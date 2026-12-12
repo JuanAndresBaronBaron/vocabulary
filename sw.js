@@ -30,7 +30,7 @@
    con módulos viejos; y un «?v=» que no es VERSION va a sameUrl, que sin red no encuentra las copias que carryLazy pasa
    por su nombre (IELTS Prep se rompería sin conexión tras cada actualización). El shell se guarda sin el «?v=»: es de
    una sola versión, la de su nombre. */
-const VERSION = 42;
+const VERSION = 43;
 const SHELL_CACHE = "vocab-shell-v" + VERSION;
 const MEDIA_CACHE = "vocab-media";
 const SHELL = [
@@ -77,7 +77,7 @@ const SHELL = [
 const LAZY = [
   "img/games/vuelo-en.jpg", "img/games/vuelo-fr.jpg", "img/games/vuelo-da.jpg",
   "js/tech.js", "js/tech-lesson.js", "js/tech-pages.js",
-  "js/vendor/qrcode.js", "data/soldados/bank-en.json", "data/soldados/bank-fr.json", "data/soldados/bank-da.json",
+  "js/vendor/qrcode.js",
   "ielts.html", "ielts.css", "js/ielts.js", "js/ielts-viz.js", "js/ielts-player.js", "js/ielts-study.js", "data/ielts/index.json",
 ];
 const REQUIRED = ["index.html"];                            /* sin esto la versión nueva no se instala */
