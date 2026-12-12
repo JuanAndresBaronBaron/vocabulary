@@ -26,11 +26,11 @@
    Las cachés viejas (vocab-v1 de «Descargar todo», vocab-vNN del sw anterior) pasan sus imágenes, audios y datos a
    vocab-media entrada a entrada y después se borran; si no cabe, se borran igual (todo se puede volver a bajar).
    Al subir VERSION se sube también OFF_SHELL y el «?v=» de los <script> de index.html y privacy.html, y el de ielts.html
-   (ielts.css y los cuatro js/ielts*.js): GitHub Pages manda max-age=600 y, sin eso, la caché HTTP daría la página nueva
+   (ielts.css y los cuatro js/ielts*.js) y el de guia.css en guia-examen.html y guia-supervisor.html (guías del examen): GitHub Pages manda max-age=600 y, sin eso, la caché HTTP daría la página nueva
    con módulos viejos; y un «?v=» que no es VERSION va a sameUrl, que sin red no encuentra las copias que carryLazy pasa
    por su nombre (IELTS Prep se rompería sin conexión tras cada actualización). El shell se guarda sin el «?v=»: es de
    una sola versión, la de su nombre. */
-const VERSION = 50;
+const VERSION = 51;
 const SHELL_CACHE = "vocab-shell-v" + VERSION;
 const MEDIA_CACHE = "vocab-media";
 const SHELL = [
@@ -79,6 +79,7 @@ const LAZY = [
   "js/tech.js", "js/tech-lesson.js", "js/tech-pages.js",
   "js/vendor/qrcode.js", "fonts/cinzel-latin-600-normal.woff2", "fonts/eb-garamond-latin-500-normal.woff2",
   "fonts/eb-garamond-latin-600-normal.woff2", "fonts/eb-garamond-latin-500-italic.woff2", "img/soldados/escudo-ejercito.png",
+  "guia-examen.html", "guia-supervisor.html", "guia.css",
   "ielts.html", "ielts.css", "js/ielts.js", "js/ielts-viz.js", "js/ielts-player.js", "js/ielts-study.js", "data/ielts/index.json",
 ];
 const REQUIRED = ["index.html"];                            /* sin esto la versión nueva no se instala */

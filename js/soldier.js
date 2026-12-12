@@ -532,7 +532,11 @@ let CFG = DEF;
 function certHtml(){
   return `<section class="sd-sec" aria-labelledby="sd-ch"><h2 id="sd-ch">Certificación</h2>
     <p class="sd-p">Un examen por idioma con tu nivel (A1 a C2). Un solo intento cada ${CFG.days} días. Al aprobar recibes un certificado en PDF con un código QR que tus superiores pueden comprobar.</p>
-    <div id="sd-certs">${langs().map(L => langCard(L, CFG)).join("")}</div></section>`;
+    <div id="sd-certs">${langs().map(L => langCard(L, CFG)).join("")}</div>
+    <div class="sd-links" id="sd-guides">
+      <a class="card hm-row" href="guia-examen.html"><span class="hm-ric" aria-hidden="true">${IC("book-open", "bold", 18)}</span><span class="hm-rt">Cómo funciona el examen<small>Guía paso a paso, con capturas</small></span>${IC("caret-right", "bold", 16, "hm-chev")}</a>
+      <a class="card hm-row" href="guia-supervisor.html"><span class="hm-ric" aria-hidden="true">${IC("clipboard-text", "bold", 18)}</span><span class="hm-rt">Guía para supervisores<small>Claves del día, la Hoja y cómo verificar un certificado</small></span>${IC("caret-right", "bold", 16, "hm-chev")}</a>
+    </div></section>`;
 }
 function paintCert(){ const b = $("sd-certs"); if(b) b.innerHTML = langs().map(L => langCard(L, CFG)).join(""); }
 function mainHtml(){

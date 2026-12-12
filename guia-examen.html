@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cómo funciona el examen de certificación · Guía para soldados</title>
+<meta name="description" content="Guía paso a paso del examen de certificación de idiomas del modo Soldado: requisitos, clave del supervisor, 36 preguntas en 30 minutos, nota, certificado con QR y qué hacer si se cae internet.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1116" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="stylesheet" href="guia.css?v=51">
+</head>
+<body>
+<!-- Guía del examen para soldados. Describe lo que hacen de verdad js/soldier.js y tools/soldados/apps-script.gs: si
+     cambian las reglas (CFG del script o data/soldados/config.json), cambiar también estos textos. Las capturas las hace
+     tools/soldados/guia_capturas.py. -->
+<header class="top"><div class="wrap">
+  <a class="brand" href="./#/soldado"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></i>Guía del examen</a>
+  <nav aria-label="Secciones">
+    <a href="#recorrido">Recorrido</a><a href="#requisitos">Requisitos</a><a href="#clave">Clave</a><a href="#examen">Examen</a>
+    <a href="#nota">Nota</a><a href="#certificado">Certificado</a><a href="#internet">Sin internet</a><a href="#preguntas">Preguntas</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap">
+  <p class="eyebrow">Para soldados · Modo Soldado</p>
+  <h1>Así funciona el examen de certificación</h1>
+  <p class="lead">El examen mide tu nivel de idioma, de A1 a C2, delante de tu supervisor. Lo pone y lo califica el registro del Ejército: tu celular nunca tiene las respuestas. Si apruebas un nivel, descargas un certificado en PDF con un código QR que cualquier superior puede comprobar.</p>
+  <ul class="facts">
+    <li><b>36</b><span>preguntas, de A1 a C2</span></li>
+    <li><b>30 min</b><span>para todo el examen</span></li>
+    <li><b>1</b><span>intento por idioma cada 30 días</span></li>
+    <li><b>10</b><span>lecciones del camino para el primer examen</span></li>
+    <li><b>PDF + QR</b><span>certificado que se verifica en línea</span></li>
+  </ul>
+</div></div>
+
+<section class="s" id="recorrido"><div class="wrap">
+  <div class="s-h"><span class="s-n">1</span><div><h2>El recorrido completo</h2><p>Seis pasos, desde que activas tu acceso hasta que tienes el certificado en la mano. Los tres primeros los haces una sola vez o a tu ritmo; los otros tres, el día del examen.</p></div></div>
+  <div class="diagram" role="img" aria-label="Recorrido: 1 código de unidad, 2 diez lecciones del camino, 3 tus datos, 4 clave del supervisor, 5 treinta y seis preguntas en treinta minutos, 6 nota y certificado.">
+    <svg viewBox="0 0 1000 210" xmlns="http://www.w3.org/2000/svg">
+      <text class="cap" x="18" y="22">ANTES (A TU RITMO)</text>
+      <text class="cap" x="512" y="22">EL DÍA DEL EXAMEN, CON TU SUPERVISOR</text>
+      <line x1="496" y1="12" x2="496" y2="200" stroke="var(--line)" stroke-dasharray="4 5"/>
+      <g>
+        <rect class="box" x="18" y="40" width="140" height="150" rx="16"/>
+        <circle cx="50" cy="74" r="18" fill="var(--navy)"/><text x="50" y="79" text-anchor="middle" fill="#fff" font-weight="800" font-size="14">1</text>
+        <text class="th" x="32" y="122">Código de</text><text class="th" x="32" y="140">unidad</text>
+        <text class="t2" x="32" y="164">Te lo da tu</text><text class="t2" x="32" y="180">comandante</text>
+      </g>
+      <path class="ar" d="M162 115h12" marker-end="url(#a)"/>
+      <g>
+        <rect class="box" x="178" y="40" width="140" height="150" rx="16"/>
+        <circle cx="210" cy="74" r="18" fill="var(--navy)"/><text x="210" y="79" text-anchor="middle" fill="#fff" font-weight="800" font-size="14">2</text>
+        <text class="th" x="192" y="122">10 lecciones</text><text class="th" x="192" y="140">del camino</text>
+        <text class="t2" x="192" y="164">En el idioma</text><text class="t2" x="192" y="180">del examen</text>
+      </g>
+      <path class="ar" d="M322 115h12" marker-end="url(#a)"/>
+      <g>
+        <rect class="box" x="338" y="40" width="140" height="150" rx="16"/>
+        <circle cx="370" cy="74" r="18" fill="var(--navy)"/><text x="370" y="79" text-anchor="middle" fill="#fff" font-weight="800" font-size="14">3</text>
+        <text class="th" x="352" y="122">Tus datos</text>
+        <text class="t2" x="352" y="146">Nombre, cédula</text><text class="t2" x="352" y="162">y grado</text>
+      </g>
+      <path class="ar" d="M482 115h28" marker-end="url(#a)"/>
+      <g>
+        <rect class="boxt" x="514" y="40" width="148" height="150" rx="16"/>
+        <circle cx="546" cy="74" r="18" fill="var(--teal)"/><text x="546" y="79" text-anchor="middle" fill="#fff" font-weight="800" font-size="14">4</text>
+        <text class="th" x="528" y="122">Clave del</text><text class="th" x="528" y="140">supervisor</text>
+        <text class="t2" x="528" y="164">6 letras y números,</text><text class="t2" x="528" y="180">solo vale hoy</text>
+      </g>
+      <path class="ar t" d="M666 115h12" marker-end="url(#at)"/>
+      <g>
+        <rect class="boxt" x="682" y="40" width="148" height="150" rx="16"/>
+        <circle cx="714" cy="74" r="18" fill="var(--teal)"/><text x="714" y="79" text-anchor="middle" fill="#fff" font-weight="800" font-size="14">5</text>
+        <text class="th" x="696" y="122">36 preguntas</text><text class="th" x="696" y="140">en 30 minutos</text>
+        <text class="t2" x="696" y="164">Revisas y pulsas</text><text class="t2" x="696" y="180">«Entregar examen»</text>
+      </g>
+      <path class="ar t" d="M834 115h12" marker-end="url(#at)"/>
+      <g>
+        <rect class="boxt" x="850" y="40" width="140" height="150" rx="16"/>
+        <circle cx="882" cy="74" r="18" fill="var(--teal)"/><text x="882" y="79" text-anchor="middle" fill="#fff" font-weight="800" font-size="14">6</text>
+        <text class="th" x="864" y="122">Nota y</text><text class="th" x="864" y="140">certificado</text>
+        <text class="t2" x="864" y="164">PDF con QR</text><text class="t2" x="864" y="180">verificable</text>
+      </g>
+      <defs>
+        <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l10 5-10 5z" fill="var(--ink3)"/></marker>
+        <marker id="at" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l10 5-10 5z" fill="var(--teal)"/></marker>
+      </defs>
+    </svg>
+  </div>
+
+  <div class="duo">
+    <div>
+      <h3>Primero: activa el modo Soldado</h3>
+      <p class="muted">Todo lo del examen está en la <b>Zona Soldado</b>, que solo existe con el código de tu unidad. Tu comandante te da un código de 10 letras y números (por ejemplo <span class="kbd">ABCDE-23456</span>) o un enlace que ya lo trae escrito.</p>
+      <ul class="list">
+        <li>Ábrelo en la app: <b>Ajustes › Para mayores › Modo Soldado</b>, o con el enlace de tu unidad. La app pide pasar la Puerta de mayores.</li>
+        <li>Escribe el código y pulsa <b>Activar</b>. Solo se hace una vez: queda guardado con tu progreso y, si usas Google Drive, en todos tus aparatos.</li>
+        <li>Con el modo activo se abren también el danés, las jergas de oficios, los deportes de combate, los juegos de soldados y el alfabeto de radio OTAN.</li>
+      </ul>
+      <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+        <p>Si tu unidad cambia o retira el código, el modo Soldado se apaga al abrir la app. <b>Tus exámenes y certificados no se borran.</b></p></div>
+    </div>
+    <figure class="shot"><div class="phone"><img src="img/soldados/guia/01-codigo.webp" width="780" height="1120" alt="Pantalla «Acceso para soldados» con el campo Código de unidad y el botón Activar" loading="lazy"></div>
+      <figcaption>Acceso para soldados: el código de unidad.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="s" id="requisitos"><div class="wrap">
+  <div class="s-h"><span class="s-n">2</span><div><h2>Requisitos para presentar el examen</h2><p>La app abre el botón <b>Presentar examen</b> de cada idioma solo cuando se cumple todo esto. Mientras falte algo, la tarjeta del idioma te dice exactamente qué.</p></div></div>
+  <div class="grid" style="margin-bottom:30px">
+    <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 012-2h12v16H6a2 2 0 00-2 2z"/><path d="M8 7h6"/></svg></span>10 lecciones</h3>
+      <p class="muted small">Del camino de ese idioma (inglés, francés o danés). Cada idioma cuenta por separado. Para el siguiente examen del mismo idioma hacen falta <b>5 lecciones más</b>.</p></div>
+    <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M6 16c.6-1.6 1.7-2.3 3-2.3s2.4.7 3 2.3M14.5 10h4M14.5 13.5h3"/></svg></span>Tus datos completos</h3>
+      <p class="muted small">Nombre completo, cédula (solo números, de 5 a 12 cifras) y grado. Salen en el certificado y en el registro; escríbelos tal como están en tu documento.</p></div>
+    <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>30 días desde el último</h3>
+      <p class="muted small">Un intento por cédula e idioma cada 30 días. Cuenta desde que empezaste el examen anterior, aunque no lo terminaras.</p></div>
+    <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg></span>El registro de tu unidad</h3>
+      <p class="muted small">La Hoja del Ejército tiene que estar activa. Si no lo está, la tarjeta dice «La certificación se abre cuando tu unidad active su registro».</p></div>
+  </div>
+
+  <div class="duo flip">
+    <figure class="shot"><div class="panel"><img src="img/soldados/guia/02-faltan-lecciones.webp" width="716" height="198" alt="Tarjeta de Inglés: Haz 4 lecciones más del camino para abrir el examen (llevas 6)" loading="lazy"></div>
+      <figcaption>Faltan lecciones: la tarjeta te dice cuántas.</figcaption>
+      <div class="panel" style="margin-top:18px"><img src="img/soldados/guia/03-datos.webp" width="716" height="792" alt="Formulario Tus datos con Nombre completo, Cédula y Grado" loading="lazy"></div>
+      <figcaption>Tus datos se guardan solos mientras escribes.</figcaption></figure>
+    <div>
+      <h3>Cómo saber si ya puedes</h3>
+      <p class="muted">Entra en la <b>Zona Soldado</b> (desde Hoy o desde Ajustes › Para mayores). En <b>Certificación</b> hay una tarjeta por idioma con su estado:</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>La tarjeta dice</th><th>Qué hacer</th></tr></thead>
+        <tbody>
+          <tr><td>Haz N lecciones más</td><td>Sigue el camino de ese idioma hasta completar las que faltan.</td></tr>
+          <tr><td>Completa tus datos</td><td>Rellena nombre, cédula y grado en «Tus datos», más abajo en la misma pantalla.</td></tr>
+          <tr><td>El próximo examen se abre el…</td><td>Ya lo presentaste hace menos de 30 días. Espera a esa fecha.</td></tr>
+          <tr><td>Listo para presentar el examen</td><td>Ya puedes. Espera a que tu supervisor convoque el examen.</td></tr>
+        </tbody></table></div>
+      <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12l4 4 10-10"/></svg>
+        <p>Cuando un examen está disponible, en <b>Hoy</b> aparece la fila «Examen de certificación: ya puedes presentarlo».</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="s" id="clave"><div class="wrap">
+  <div class="s-h"><span class="s-n">3</span><div><h2>El día del examen: la clave del supervisor</h2><p>El examen se presenta en persona, delante de tu supervisor. Él saca en la Hoja del Ejército una clave para cada soldado y te la da justo antes de empezar.</p></div></div>
+  <div class="duo">
+    <div>
+      <ol class="steps">
+        <li><h3>Abre la Zona Soldado</h3><p>Con buena conexión a internet y batería suficiente para 30 minutos.</p></li>
+        <li><h3>Pulsa «Presentar examen» en el idioma</h3><p>Aparece el recuadro <b>Antes de empezar</b> con las reglas. Léelas.</p></li>
+        <li><h3>Escribe la clave que te da el supervisor</h3><p>Son <b>6 letras y números</b>, por ejemplo <span class="kbd">7HQ4KM</span>. Las minúsculas se pasan solas a mayúsculas.</p></li>
+        <li><h3>Pulsa «Empezar ahora»</h3><p>La app pide el examen al registro. En unos segundos sale la primera pregunta y empieza a correr el tiempo.</p></li>
+      </ol>
+      <div class="note warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.01"/></svg>
+        <p><b>La clave es de un solo uso y solo vale ese día.</b> En cuanto empiezas, queda gastada y unida a tu cédula. No la compartas.</p></div>
+    </div>
+    <figure class="shot"><div class="phone"><img src="img/soldados/guia/05-antes-de-empezar.webp" width="716" height="1480" alt="Recuadro Antes de empezar con las reglas, el campo Clave del supervisor y el botón Empezar ahora" loading="lazy"></div>
+      <figcaption>«Antes de empezar»: las reglas y la clave.</figcaption></figure>
+  </div>
+
+  <h3>Si la clave no funciona</h3>
+  <p class="muted">La app te dice por qué. Ningún mensaje gasta tu intento salvo que el examen llegue a empezar.</p>
+  <div class="duo flip" style="margin-bottom:0">
+    <figure class="shot"><div class="panel"><img src="img/soldados/guia/06-clave-usada.webp" width="652" height="400" alt="Mensaje: Esa clave ya se usó. Pide otra a tu supervisor." loading="lazy"></div>
+      <figcaption>Ejemplo: una clave que ya se usó.</figcaption></figure>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Mensaje</th><th>Qué significa</th></tr></thead>
+      <tbody>
+        <tr><td>Esa clave no existe o no es de hoy</td><td>Está mal escrita o es de otro día. Revísala o pide otra.</td></tr>
+        <tr><td>Esa clave ya se usó</td><td>Otro examen la gastó. Pide otra al supervisor.</td></tr>
+        <tr><td>Ya presentaste este examen hace poco</td><td>El registro tiene un intento tuyo de ese idioma en los últimos 30 días.</td></tr>
+        <tr><td>Revisa tu nombre y tu cédula</td><td>Algún dato de «Tus datos» no es válido.</td></tr>
+        <tr><td>No hay conexión con el registro</td><td>Sin internet no se puede empezar. Busca señal y vuelve a intentarlo.</td></tr>
+        <tr><td>El registro aún no tiene preguntas</td><td>Problema de la Hoja de tu unidad: avisa al supervisor.</td></tr>
+      </tbody></table></div>
+  </div>
+</div></section>
+
+<section class="s" id="examen"><div class="wrap">
+  <div class="s-h"><span class="s-n">4</span><div><h2>Durante el examen</h2><p>36 preguntas de opción múltiple: 6 por cada nivel, de A1 (las más fáciles) a C2 (las más difíciles). Van en orden de dificultad y puedes moverte entre ellas hasta que entregas.</p></div></div>
+  <div class="duo">
+    <div>
+      <h3>Dos tipos de pregunta</h3>
+      <div class="grid" style="margin-bottom:18px">
+        <div class="card"><h3>Gramática</h3><p class="muted small" style="margin:0">Una frase con un hueco. Eliges la palabra o forma que lo completa bien. Son 3 por nivel.</p></div>
+        <div class="card"><h3>Vocabulario</h3><p class="muted small" style="margin:0">«¿Cómo se dice … en inglés?» con 4 opciones y su pronunciación (IPA). Son 3 por nivel.</p></div>
+      </div>
+      <h3>Reglas</h3>
+      <ul class="list">
+        <li><b>Tocas una opción y pasas sola a la siguiente sin responder.</b> Con «Anterior» y «Siguiente» puedes volver a cualquier pregunta y cambiar tu respuesta.</li>
+        <li>Abajo, <b>«Revisar y entregar»</b> te dice cuántas llevas y abre la hoja de revisión.</li>
+        <li>La app <b>no te dice si acertaste</b>: lo sabe solo el registro del Ejército.</li>
+        <li>Arriba ves la pregunta en la que vas y el <b>tiempo que queda</b>. En los últimos 3 minutos el reloj cambia de color.</li>
+        <li>Si sales de la app, <b>el tiempo sigue corriendo</b>. Al volver, «Seguir el examen» te lleva donde ibas.</li>
+        <li>El examen se entrega cuando pulsas <b>«Entregar examen»</b> en la revisión o, si antes se acaba el tiempo, solo, con lo que hayas contestado. <b>Lo que no contestaste cuenta como error.</b></li>
+        <li>Hazlo tú solo: sin ayuda, sin traductor y sin otras apps. Tu supervisor está presente para eso.</li>
+      </ul>
+      <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>
+        <p>30 minutos dan para unos 50 segundos por pregunta. Si una pregunta no la sabes, elige la que te parezca mejor y sigue: dejarla en blanco nunca suma.</p></div>
+    </div>
+    <div style="display:grid;gap:20px">
+      <figure class="shot"><div class="phone"><img src="img/soldados/guia/07-pregunta-gramatica.webp" width="780" height="940" alt="Pregunta 1 de 36, de gramática: She ___ a teacher. Opciones are, is, am, botones Anterior y Siguiente. Quedan 30:00" loading="lazy"></div>
+        <figcaption>Pregunta de gramática (nivel A1).</figcaption></figure>
+    </div>
+  </div>
+  <div class="duo flip">
+    <figure class="shot"><div class="phone"><img src="img/soldados/guia/08-pregunta-vocabulario.webp" width="780" height="1200" alt="Pregunta 4 de 36, de vocabulario: ¿Cómo se dice «perro» en inglés? Opciones cat, dog, bird, horse con su IPA. Quedan 25:47" loading="lazy"></div>
+      <figcaption>Pregunta de vocabulario, con la pronunciación de cada opción.</figcaption></figure>
+    <div>
+      <h3>Las preguntas cambian en cada examen</h3>
+      <p class="muted">Cada vez que alguien empieza, el registro elige al azar 6 preguntas por nivel de un banco grande y baraja las opciones. Así, dos soldados sentados juntos casi nunca tienen las mismas preguntas en el mismo orden, y repetir el examen al mes siguiente tampoco da el mismo examen.</p>
+      <p class="muted">Las preguntas que llegan a tu celular no traen la respuesta correcta. La nota la calcula el registro cuando entregas.</p>
+    </div>
+  </div>
+  <div class="duo" style="margin-bottom:0">
+    <div>
+      <h3>Revisa y entrega</h3>
+      <p class="muted">Después de la última pregunta llegas a <b>Revisa tus respuestas</b>: un número por pregunta. Las respondidas salen en color y las que faltan, en gris. Toca un número para volver a esa pregunta.</p>
+      <ul class="list">
+        <li>Cuando estés seguro, pulsa <b>«Entregar examen»</b>. Al entregar ya no puedes cambiar nada.</li>
+        <li>No hace falta esperar al final del tiempo: entregar antes no da ni quita puntos.</li>
+        <li>El reloj sigue corriendo también en la revisión.</li>
+      </ul>
+    </div>
+    <figure class="shot"><div class="phone"><img src="img/soldados/guia/08b-revision.webp" width="780" height="1520" alt="Revisa tus respuestas: una cuadrícula de 36 números, la 30 en gris sin responder, y el botón Entregar examen" loading="lazy"></div>
+      <figcaption>La revisión: la pregunta 30 está sin responder.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="s" id="nota"><div class="wrap">
+  <div class="s-h"><span class="s-n">5</span><div><h2>Cómo se calcula tu nivel</h2><p>Tu nivel es el último que apruebas <b>sin saltarte ninguno</b> desde A1. Aprobar un nivel es acertar al menos 4 de sus 6 preguntas.</p></div></div>
+  <p class="muted" style="margin-bottom:10px">Ejemplo: aciertos por nivel de un examen de inglés.</p>
+  <div class="ladder" role="img" aria-label="A1 6 de 6 aprobado, A2 5 de 6 aprobado, B1 4 de 6 aprobado, B2 3 de 6 no aprobado, C1 4 de 6 no cuenta, C2 1 de 6. Nivel final B1.">
+    <div class="on"><b>A1</b><small>Principiante</small><em>6/6 ✓</em></div>
+    <div class="on"><b>A2</b><small>Básico</small><em>5/6 ✓</em></div>
+    <div class="on"><b>B1</b><small>Intermedio</small><em>4/6 ✓</em></div>
+    <div><b>B2</b><small>Intermedio alto</small><em>3/6 ✕</em></div>
+    <div class="no"><b>C1</b><small>Avanzado</small><em>4/6 · no cuenta</em></div>
+    <div class="no"><b>C2</b><small>Maestría</small><em>1/6</em></div>
+  </div>
+  <p class="muted">Resultado: <b>B1 · Intermedio</b>. Aunque acertó 4 en C1, B2 se quedó en 3, y la escalera se corta ahí. Si no se llega a 4 en A1, el resultado es «Sin nivel» y no hay certificado.</p>
+
+  <div class="diagram" role="img" aria-label="Quién hace qué: el celular manda la clave y tus datos; el registro del Ejército devuelve las preguntas sin respuestas; el celular manda lo que marcaste; el registro calcula la nota y da el número de certificado." style="margin-top:26px">
+    <svg viewBox="0 0 1000 250" xmlns="http://www.w3.org/2000/svg">
+      <rect class="boxn" x="20" y="30" width="230" height="190" rx="18"/>
+      <text class="th" x="44" y="66">Tu celular</text>
+      <text class="t2" x="44" y="94">Pide el examen con la clave</text>
+      <text class="t2" x="44" y="114">Enseña las preguntas</text>
+      <text class="t2" x="44" y="134">Guarda lo que marcas</text>
+      <text class="t2" x="44" y="154">Entrega al terminar</text>
+      <text class="t2" x="44" y="186" font-weight="700">No tiene las respuestas</text>
+      <rect class="boxt" x="750" y="30" width="230" height="190" rx="18"/>
+      <text class="th" x="774" y="66">Registro del Ejército</text>
+      <text class="t2" x="774" y="94">Comprueba clave y fechas</text>
+      <text class="t2" x="774" y="114">Elige las 36 preguntas</text>
+      <text class="t2" x="774" y="134">Califica y guarda la nota</text>
+      <text class="t2" x="774" y="154">Da el número del certificado</text>
+      <text class="t2" x="774" y="186" font-weight="700">Hoja de Google del Ejército</text>
+      <path class="ar n" d="M262 70H738" marker-end="url(#an)"/><text class="lbln" x="500" y="60" text-anchor="middle">1 · Clave del supervisor + tus datos</text>
+      <path class="ar t" d="M738 110H262" marker-end="url(#at2)"/><text class="lbl" x="500" y="100" text-anchor="middle">2 · 36 preguntas sin respuestas y el tiempo</text>
+      <path class="ar n" d="M262 150H738" marker-end="url(#an)"/><text class="lbln" x="500" y="140" text-anchor="middle">3 · Lo que marcaste</text>
+      <path class="ar t" d="M738 190H262" marker-end="url(#at2)"/><text class="lbl" x="500" y="180" text-anchor="middle">4 · Nivel, aciertos y número de certificado</text>
+      <defs>
+        <marker id="an" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l10 5-10 5z" fill="var(--navy)"/></marker>
+        <marker id="at2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l10 5-10 5z" fill="var(--teal)"/></marker>
+      </defs>
+    </svg>
+  </div>
+
+  <div class="duo" style="margin-bottom:0">
+    <div>
+      <h3>La pantalla del resultado</h3>
+      <p class="muted">Al entregar, en unos segundos ves tu nivel en grande, los aciertos totales y los aciertos de cada nivel. Los niveles aprobados salen en color.</p>
+      <p class="muted">Si el registro marca el examen como «Fuera de tiempo (no cuenta)», la pantalla lo dice y no hay certificado (ver <a href="#internet">Sin internet</a>).</p>
+    </div>
+    <figure class="shot"><div class="phone"><img src="img/soldados/guia/09-resultado.webp" width="780" height="1520" alt="Examen terminado: Inglés, nivel B1 Intermedio, 21 de 36 respuestas correctas, aciertos por nivel y botón Certificado PDF" loading="lazy"></div>
+      <figcaption>El resultado: nivel, aciertos y el botón del certificado.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="s" id="certificado"><div class="wrap">
+  <div class="s-h"><span class="s-n">6</span><div><h2>Tu certificado</h2><p>Si tu examen es válido y llegaste al menos a A1, el botón <b>Certificado PDF</b> descarga tu diploma. Lo puedes volver a descargar cuando quieras desde la tarjeta del idioma en la Zona Soldado.</p></div></div>
+  <figure class="shot" style="margin-bottom:30px"><div class="cert"><img src="img/soldados/guia/10-certificado.webp" width="1400" height="1082" alt="Certificado de Nivel de Idioma del Ejército Nacional de Colombia, Programa de idiomas, a nombre de Carlos Andrés Rodríguez Peña, nivel B1 en inglés, con código QR de verificación" loading="lazy"></div>
+    <figcaption>Ejemplo de certificado (datos inventados).</figcaption></figure>
+  <div class="grid" style="margin-bottom:30px">
+    <div class="card"><h3>Qué dice</h3><p class="muted small" style="margin:0">Tu nombre, cédula, grado y unidad; el idioma y el nivel según el Marco Común Europeo (MCER); los aciertos, la fecha y el número de intento.</p></div>
+    <div class="card"><h3>El código QR</h3><p class="muted small" style="margin:0">Lleva a una página que consulta el registro del Ejército. Junto al QR va el número del certificado, del tipo <span class="kbd">VC-7K3QH-M9XPA</span>.</p></div>
+    <div class="card"><h3>Cuándo vale</h3><p class="muted small" style="margin:0">Solo si el registro lo confirma como «Válido». Un PDF editado o inventado no aparece en el registro, o no coincide.</p></div>
+  </div>
+  <div class="duo flip" style="margin-bottom:0">
+    <figure class="shot"><div class="phone"><img src="img/soldados/guia/13-verificar.webp" width="780" height="1280" alt="Página Verificar certificado: Certificado válido. Está en el registro del Ejército. Con nombre, cédula oculta, grado, unidad, idioma, nivel, fecha y estado" loading="lazy"></div>
+      <figcaption>Lo que ve tu superior al escanear el QR.</figcaption></figure>
+    <div>
+      <h3>Cómo lo comprueba un superior</h3>
+      <ol class="steps">
+        <li><h3>Escanea el QR con la cámara</h3><p>Se abre la página «Verificar certificado». Sin QR (por ejemplo, con una fotocopia borrosa), se abre esa página y se escribe el número del certificado.</p></li>
+        <li><h3>La página consulta el registro</h3><p>Muestra nombre, grado, unidad, idioma, nivel, fecha y estado. De la cédula solo enseña las 4 últimas cifras.</p></li>
+        <li><h3>Compara con el papel</h3><p>Si todo coincide y el estado es «Válido», sale <b>Certificado válido</b> en verde.</p></li>
+      </ol>
+    </div>
+  </div>
+</div></section>
+
+<section class="s" id="internet"><div class="wrap">
+  <div class="s-h"><span class="s-n">7</span><div><h2>Si se cae internet</h2><p>Para empezar hace falta conexión. Una vez empezado, el examen sigue aunque se vaya la señal: las preguntas ya están en tu celular y cada respuesta se guarda al tocarla.</p></div></div>
+  <div class="duo">
+    <div>
+      <ol class="steps">
+        <li><h3>Sigue contestando</h3><p>Sin red puedes terminar todas las preguntas. Nada se pierde si se cierra la app: al volver, sigues donde ibas (y el tiempo habrá seguido corriendo).</p></li>
+        <li><h3>Al entregar, queda «por entregar»</h3><p>Cuando pulsas «Entregar examen» (o se acaba el tiempo) sin red, la app dice «Examen terminado. No se pudo entregar al registro ahora» y guarda tus respuestas.</p></li>
+        <li><h3>Se entrega solo al volver la red</h3><p>También al abrir la app o la Zona Soldado. O pulsa <b>Entregar ahora</b> en cuanto tengas señal.</p></li>
+      </ol>
+      <div class="note warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.01"/></svg>
+        <p><b>Tienes 10 minutos de margen.</b> Si la entrega llega al registro más de 10 minutos después de que se acabó tu tiempo, queda como «Fuera de tiempo (no cuenta)»: no hay nivel ni certificado, y el intento del mes ya está gastado. Busca señal en cuanto termines.</p></div>
+    </div>
+    <figure class="shot"><div class="phone"><img src="img/soldados/guia/12-sin-internet.webp" width="780" height="1040" alt="Examen terminado: No se pudo entregar al registro ahora. Tus respuestas están guardadas y se entregarán solas cuando haya internet. Botón Entregar ahora" loading="lazy"></div>
+      <figcaption>Sin internet: las respuestas esperan guardadas.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="s" id="despues"><div class="wrap">
+  <div class="s-h"><span class="s-n">8</span><div><h2>Después del examen</h2><p>La tarjeta del idioma guarda tu último resultado y te dice cuándo puedes volver a presentarlo.</p></div></div>
+  <div class="duo" style="margin-bottom:0">
+    <div>
+      <ul class="list">
+        <li>Puedes presentar de nuevo el mismo idioma <b>a los 30 días</b> y con <b>5 lecciones más</b> que cuando hiciste el anterior.</li>
+        <li>Cada idioma va por su cuenta: puedes certificar inglés hoy y francés la semana que viene.</li>
+        <li>Si subes de nivel, el certificado nuevo tiene su propio número y su propio QR. Los anteriores siguen en el registro.</li>
+      </ul>
+    </div>
+    <figure class="shot"><div class="panel"><img src="img/soldados/guia/11-despues.webp" width="716" height="470" alt="Tarjeta de Inglés: B1 Intermedio, último examen y fecha del próximo, botón Certificado PDF" loading="lazy"></div>
+      <figcaption>La tarjeta del idioma después del examen.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="s" id="preguntas"><div class="wrap">
+  <div class="s-h"><span class="s-n">9</span><div><h2>Preguntas frecuentes</h2></div></div>
+  <details class="faq"><summary>¿Puedo repetir el examen si me fue mal?</summary><div>No antes de 30 días. El registro lleva la cuenta por cédula e idioma, así que tampoco sirve cambiar de celular. Aprovecha el mes para avanzar en el camino.</div></details>
+  <details class="faq"><summary>¿Qué pasa si cierro la app o se apaga el celular?</summary><div>Tus respuestas están guardadas. Al abrir la app, la Zona Soldado te deja seguir el examen donde ibas, pero el tiempo no se detiene. Si el tiempo ya se acabó, se entrega lo que contestaste.</div></details>
+  <details class="faq"><summary>¿Puedo empezar en un celular y terminar en otro?</summary><div>No lo hagas. Termina el examen en el mismo aparato en el que lo empezaste.</div></details>
+  <details class="faq"><summary>¿Puedo cambiar una respuesta?</summary><div>Sí, mientras no hayas entregado: vuelve a la pregunta con «Anterior» o desde la revisión y toca otra opción. Después de «Entregar examen», ya no.</div></details>
+  <details class="faq"><summary>¿Las preguntas sin contestar restan?</summary><div>No restan, pero tampoco suman: cuentan como no acertadas. Por eso conviene contestarlas todas.</div></details>
+  <details class="faq"><summary>¿Por qué no puedo ver qué preguntas fallé?</summary><div>Las respuestas correctas nunca salen del registro del Ejército. Así el examen es igual de justo para todos. Verás cuántas acertaste en cada nivel.</div></details>
+  <details class="faq"><summary>Me equivoqué en mi nombre o mi cédula. ¿Qué hago?</summary><div>Corrígelo en «Tus datos» antes del examen. Si ya presentaste el examen con un dato mal, avisa a tu supervisor: el registro guarda los datos que tenías al empezar el examen.</div></details>
+  <details class="faq"><summary>¿Quién ve mis resultados?</summary><div>Quedan en el registro de tu unidad, que manejan tus supervisores. Quien escanea el QR ve tu nombre, grado, unidad, idioma, nivel, fecha y estado, y solo las 4 últimas cifras de tu cédula.</div></details>
+  <div class="cta"><a class="btn" href="./#/soldado">Ir a la Zona Soldado</a><a class="btn sec" href="guia-supervisor.html">Guía para supervisores</a></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">Programa de idiomas para soldados · Vocabulario. Las capturas son de la app con datos de ejemplo.</div></footer>
+</body>
+</html>

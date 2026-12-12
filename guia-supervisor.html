@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Guía del supervisor · Examen de certificación de idiomas</title>
+<meta name="description" content="Guía para supervisores del examen de certificación de idiomas del modo Soldado: generar las claves del día en la Hoja del Ejército, vigilar el examen, leer las pestañas Resultados, Intentos y Claves, y verificar certificados con el QR.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1116" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="stylesheet" href="guia.css?v=51">
+</head>
+<body>
+<!-- Guía del examen para supervisores. Describe lo que hace de verdad tools/soldados/apps-script.gs (menú, claves,
+     pestañas, calificación) y verificar.html. La Hoja de Google es una maqueta en HTML con datos de ejemplo. -->
+<header class="top"><div class="wrap">
+  <a class="brand" href="guia-examen.html"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></i>Guía del supervisor</a>
+  <nav aria-label="Secciones">
+    <a href="#papel">Tu papel</a><a href="#antes">Antes</a><a href="#claves">Claves</a><a href="#vigilar">Vigilar</a>
+    <a href="#pestanas">Pestañas</a><a href="#nota">Nota</a><a href="#verificar">Verificar</a><a href="#preguntas">Preguntas</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap">
+  <p class="eyebrow">Para supervisores · Registro del Ejército</p>
+  <h1>Cómo supervisar el examen de certificación</h1>
+  <p class="lead">El examen lo pone y lo califica la Hoja de Google del Ejército, no el celular del soldado. Tu trabajo es dar una clave a cada soldado el día del examen, vigilar que lo presente solo y en el tiempo, y consultar o verificar los resultados después.</p>
+  <ul class="facts">
+    <li><b>1 clave</b><span>por soldado y examen</span></li>
+    <li><b>Solo hoy</b><span>la clave caduca a medianoche (hora de Colombia)</span></li>
+    <li><b>30 min</b><span>de examen, 10 min de margen para entregar</span></li>
+    <li><b>30 días</b><span>entre intentos por cédula e idioma</span></li>
+    <li><b>4 pestañas</b><span>Resultados, Intentos, Claves y Banco</span></li>
+  </ul>
+</div></div>
+
+<section class="s" id="papel"><div class="wrap">
+  <div class="s-h"><span class="s-n">1</span><div><h2>Tu papel, de principio a fin</h2><p>La Hoja hace las cuentas y guarda el registro. Tú controlas la parte humana: quién presenta, cuándo y en qué condiciones.</p></div></div>
+  <div class="diagram" role="img" aria-label="Flujo: el supervisor genera las claves de hoy en la Hoja, entrega una clave a cada soldado, el soldado presenta el examen en su celular, la Hoja califica y lo anota en Resultados, y cualquier superior verifica el certificado con el QR.">
+    <svg viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg">
+      <rect class="boxn" x="20" y="30" width="200" height="110" rx="16"/>
+      <text class="cap" x="40" y="56">SUPERVISOR</text>
+      <text class="th" x="40" y="84">Genera las claves</text><text class="t2" x="40" y="106">Menú Certificación ›</text><text class="t2" x="40" y="124">Generar claves de hoy</text>
+      <path class="ar n" d="M224 85h46" marker-end="url(#an)"/>
+      <rect class="boxn" x="274" y="30" width="200" height="110" rx="16"/>
+      <text class="cap" x="294" y="56">SUPERVISOR</text>
+      <text class="th" x="294" y="84">Entrega una clave</text><text class="t2" x="294" y="106">A cada soldado, justo</text><text class="t2" x="294" y="124">antes de empezar</text>
+      <path class="ar n" d="M478 85h46" marker-end="url(#an)"/>
+      <rect class="box" x="528" y="30" width="200" height="110" rx="16"/>
+      <text class="cap" x="548" y="56">SOLDADO</text>
+      <text class="th" x="548" y="84">Presenta el examen</text><text class="t2" x="548" y="106">36 preguntas, 30 min,</text><text class="t2" x="548" y="124">en su celular</text>
+      <path class="ar t" d="M732 85h46" marker-end="url(#at)"/>
+      <rect class="boxt" x="782" y="30" width="200" height="110" rx="16"/>
+      <text class="cap" x="802" y="56">HOJA DEL EJÉRCITO</text>
+      <text class="th" x="802" y="84">Califica y registra</text><text class="t2" x="802" y="106">Nivel, aciertos y número</text><text class="t2" x="802" y="124">de certificado</text>
+      <path class="ar t" d="M882 144v40H630v28" marker-end="url(#at)"/>
+      <rect class="box" x="528" y="216" width="200" height="70" rx="16"/>
+      <text class="th" x="548" y="246">Certificado PDF</text><text class="t2" x="548" y="268">con QR, en el celular</text>
+      <path class="ar" d="M524 251h-46" marker-end="url(#a)"/>
+      <rect class="boxn" x="274" y="216" width="200" height="70" rx="16"/>
+      <text class="th" x="294" y="246">Verificación</text><text class="t2" x="294" y="268">Cualquier superior, con el QR</text>
+      <path class="ar t" d="M930 144v107H732" stroke-dasharray="5 5"/>
+      <text class="lbl" x="742" y="240">consulta Resultados</text>
+      <defs>
+        <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l10 5-10 5z" fill="var(--ink3)"/></marker>
+        <marker id="an" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l10 5-10 5z" fill="var(--navy)"/></marker>
+        <marker id="at" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l10 5-10 5z" fill="var(--teal)"/></marker>
+      </defs>
+    </svg>
+  </div>
+  <div class="grid">
+    <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7a4 4 0 11-3.9 4.9L4 19v2h3v-2h2v-2h2l1.1-1.1A4 4 0 0115 7z"/></svg></span>Lo que haces tú</h3>
+      <p class="muted small" style="margin:0">Convocar, comprobar la identidad, generar y repartir las claves, vigilar los 30 minutos y resolver incidencias.</p></div>
+    <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 4v16"/></svg></span>Lo que hace la Hoja</h3>
+      <p class="muted small" style="margin:0">Valida cada clave, controla un intento cada 30 días, elige las preguntas, califica, cuenta el tiempo y anota el resultado.</p></div>
+    <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span>Lo que hace la app</h3>
+      <p class="muted small" style="margin:0">Exige 10 lecciones y los datos del soldado, enseña las preguntas sin las respuestas, deja revisar antes de entregar y cuenta el tiempo. Genera el PDF.</p></div>
+  </div>
+</div></section>
+
+<section class="s" id="antes"><div class="wrap">
+  <div class="s-h"><span class="s-n">2</span><div><h2>Antes del día del examen</h2><p>Unos días antes, asegúrate de que tus soldados pueden presentarlo. La app no abre el examen a quien no cumple los requisitos, y eso se arregla mejor antes que el mismo día.</p></div></div>
+  <div class="duo" style="margin-bottom:0">
+    <div>
+      <h3>Lista de comprobación para cada soldado</h3>
+      <ul class="list">
+        <li><b>Modo Soldado activo</b> con el código de la unidad (Ajustes › Para mayores › Modo Soldado).</li>
+        <li><b>10 lecciones del camino</b> del idioma que va a presentar (o 5 más que en su examen anterior).</li>
+        <li><b>«Tus datos» completos</b>: nombre como en la cédula, cédula solo con números y grado.</li>
+        <li><b>No ha presentado ese idioma en los últimos 30 días.</b> La Hoja lo rechazaría.</li>
+        <li>En la Zona Soldado, su tarjeta del idioma dice <b>«Listo para presentar el examen»</b>.</li>
+      </ul>
+      <h3 style="margin-top:20px">Para el lugar del examen</h3>
+      <ul class="list">
+        <li>Internet estable para todos: hace falta para empezar y para entregar.</li>
+        <li>Celulares con batería para 30 minutos, mejor cargados.</li>
+        <li>Un sitio donde puedas ver las pantallas y nadie se pueda ayudar.</li>
+        <li>Tu acceso a la Hoja del Ejército desde un computador o celular, con la sesión de Google abierta.</li>
+      </ul>
+    </div>
+    <div>
+      <figure class="shot"><div class="phone"><img src="img/soldados/guia/04-zona-soldado.webp" width="780" height="1040" alt="Zona Soldado con la sección Certificación: Inglés listo para presentar el examen, Francés y Danés con lecciones pendientes" loading="lazy"></div>
+        <figcaption>Lo que debe ver el soldado: «Listo para presentar el examen».</figcaption></figure>
+      <div class="note" style="margin-top:18px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+        <p>Comparte con tus soldados la <a href="guia-examen.html">guía del examen para soldados</a>: explica todo esto paso a paso, con capturas.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="s" id="claves"><div class="wrap">
+  <div class="s-h"><span class="s-n">3</span><div><h2>Generar las claves de hoy</h2><p>Cada examen necesita una clave nueva. Las sacas en la Hoja el mismo día, en un minuto, desde el menú <b>Certificación</b>.</p></div></div>
+
+  <ol class="steps" style="margin-bottom:26px">
+    <li><h3>Abre la Hoja «Registro de certificación»</h3><p>El menú <b>Certificación</b> aparece arriba, a la derecha de «Ayuda», unos segundos después de abrirla. La primera vez Google puede pedirte que autorices el script.</p></li>
+    <li><h3>Certificación › Generar claves de hoy</h3><p>Una ventana pregunta cuántos soldados presentan el examen hoy (de 1 a 300).</p></li>
+    <li><h3>Escribe el número y pulsa Aceptar</h3><p>La Hoja enseña las claves y las guarda en la pestaña <b>Claves</b>. Puedes cerrar la ventana: ahí siguen.</p></li>
+    <li><h3>Entrega una clave a cada soldado</h3><p>De palabra o en un papel, justo cuando vaya a empezar. Si llega alguien más, genera otra: puedes hacerlo las veces que quieras.</p></li>
+  </ol>
+
+  <figure class="shot" style="margin:0 0 26px">
+    <div class="gs" aria-label="Maqueta de la Hoja de Google con el menú Certificación abierto">
+      <div class="gs-top"><span class="gs-logo" aria-hidden="true"></span><span class="gs-title">Registro de certificación · Vocabulario</span></div>
+      <div class="gs-menu"><span>Archivo</span><span>Editar</span><span>Ver</span><span>Insertar</span><span>Formato</span><span>Datos</span><span>Herramientas</span><span>Extensiones</span><span>Ayuda</span><span class="on">Certificación</span>
+        <div class="gs-drop" style="left:min(560px,40%)"><div class="hl">Generar claves de hoy</div><div>Volver a cargar el banco de preguntas</div></div></div>
+      <div class="gs-bar">↶ ↷ 🖶 &nbsp;100 % ▾ &nbsp;│ € % .0 .00 123 &nbsp;│ Predeter… ▾ &nbsp;10 &nbsp;│ <b>B</b> <i>I</i> <s>S</s> A</div>
+      <div class="gs-fx"><span>A1</span><span style="border:0">ƒx &nbsp;Recibido</span></div>
+      <div class="gs-grid"><table>
+        <thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th></tr></thead>
+        <tbody>
+          <tr><th>1</th><td>Recibido</td><td>Certificado</td><td>Fecha del examen</td><td>Nombre</td><td>Cédula</td><td>Grado</td><td>Unidad</td></tr>
+          <tr><th>2</th><td>14/12/2026 9:41</td><td>VC-3RT8P-KW2ND</td><td>14/12/2026 9:12</td><td>Jhon Fredy Martínez Ríos</td><td>1023456789</td><td>Cabo tercero</td><td>Batallón de ejemplo</td></tr>
+          <tr><th>3</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        </tbody></table></div>
+      <div class="gs-tabs"><span class="plus">+</span><span class="plus">≡</span><span class="on">Resultados</span><span>Intentos</span><span>Claves</span><span>Banco</span></div>
+    </div>
+    <p class="mock-note">Maqueta fiel de la Hoja del Ejército (datos de ejemplo). Paso 2: el menú Certificación.</p>
+  </figure>
+
+  <div class="duo" style="align-items:start">
+    <figure class="shot">
+      <div class="gs"><div class="gs-dlg-wrap"><div class="gs-dlg">
+        <h4>Claves de hoy</h4>
+        <div>¿Cuántos soldados presentan el examen hoy? (1 a 300)</div>
+        <div class="in">8</div>
+        <div class="btns"><span>Cancelar</span><span class="pri">Aceptar</span></div>
+      </div></div></div>
+      <p class="mock-note">Paso 3: cuántos soldados.</p>
+    </figure>
+    <figure class="shot">
+      <div class="gs"><div class="gs-dlg-wrap"><div class="gs-dlg">
+        <h4>Claves de hoy (2026-12-15)</h4>
+        <div>Están también en la pestaña «Claves». Cada una vale para un examen, solo hoy:</div>
+        <p class="keys" style="margin:12px 0 16px">7HQ4KM R2WX9C M5TJ8B ZK3NP6 4DXG7Q H8RV2S C6YB5W P9EM3T</p>
+        <div class="btns"><span class="pri">Aceptar</span></div>
+      </div></div></div>
+      <p class="mock-note">Las claves generadas.</p>
+    </figure>
+  </div>
+
+  <div class="grid" style="margin-bottom:26px">
+    <div class="card"><h3>Cómo son</h3><p class="muted small" style="margin:0">6 letras y números, sin los que se confunden (no hay 0, 1, I, L ni O). Por ejemplo <span class="kbd">7HQ4KM</span>.</p></div>
+    <div class="card"><h3>Cuánto duran</h3><p class="muted small" style="margin:0">Solo el día en que se crean, según la hora de Colombia. Las que no se usen dejan de valer a medianoche.</p></div>
+    <div class="card"><h3>Para cuántos</h3><p class="muted small" style="margin:0">Un examen. Al empezar, la clave queda unida a la cédula y al idioma de ese soldado y ya no sirve para nadie más.</p></div>
+  </div>
+
+  <figure class="shot" style="margin:0">
+    <div class="gs" aria-label="Maqueta de la pestaña Claves">
+      <div class="gs-fx"><span>A1</span><span style="border:0">ƒx &nbsp;Clave</span></div>
+      <div class="gs-grid"><table>
+        <thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead>
+        <tbody>
+          <tr><th>1</th><td>Clave</td><td>Día</td><td>Creada</td><td>Usada por (cédula)</td><td>Idioma</td><td>Usada a las</td></tr>
+          <tr><th>2</th><td class="k">7HQ4KM</td><td>2026-12-15</td><td>15/12/2026 8:02</td><td>1012345678</td><td>en</td><td>15/12/2026 8:10</td></tr>
+          <tr><th>3</th><td class="k">R2WX9C</td><td>2026-12-15</td><td>15/12/2026 8:02</td><td>1098765432</td><td>en</td><td>15/12/2026 8:11</td></tr>
+          <tr><th>4</th><td class="k">M5TJ8B</td><td>2026-12-15</td><td>15/12/2026 8:02</td><td>1034567812</td><td>fr</td><td>15/12/2026 8:11</td></tr>
+          <tr><th>5</th><td class="k">ZK3NP6</td><td>2026-12-15</td><td>15/12/2026 8:02</td><td class="mute"></td><td></td><td></td></tr>
+          <tr><th>6</th><td class="k">4DXG7Q</td><td>2026-12-15</td><td>15/12/2026 8:02</td><td class="mute"></td><td></td><td></td></tr>
+        </tbody></table></div>
+      <div class="gs-tabs"><span class="plus">+</span><span class="plus">≡</span><span>Resultados</span><span>Intentos</span><span class="on">Claves</span><span>Banco</span></div>
+    </div>
+    <p class="mock-note">Pestaña Claves: las usadas muestran la cédula, el idioma y la hora; las vacías aún están libres.</p>
+  </figure>
+</div></section>
+
+<section class="s" id="vigilar"><div class="wrap">
+  <div class="s-h"><span class="s-n">4</span><div><h2>Durante el examen</h2><p>El examen dura 30 minutos desde que el soldado pulsa «Empezar ahora». Cada uno tiene su propio reloj, así que no hace falta que empiecen a la vez.</p></div></div>
+  <div class="duo">
+    <div>
+      <ol class="steps">
+        <li><h3>Comprueba la identidad</h3><p>Que la cédula y el nombre de «Tus datos» en la Zona Soldado sean los de la persona que tienes delante.</p></li>
+        <li><h3>Da la clave al empezar</h3><p>El soldado pulsa «Presentar examen», escribe la clave y «Empezar ahora».</p></li>
+        <li><h3>Vigila los 30 minutos</h3><p>Sin ayuda de compañeros, sin traductor, sin buscar en internet ni cambiar de app. Las preguntas salen de contenido público de la app: tu presencia es lo que evita que se busquen respuestas.</p></li>
+        <li><h3>Confirma que entregó</h3><p>El soldado puede moverse entre preguntas y cambiar respuestas; el examen solo se entrega cuando pulsa <b>«Entregar examen»</b> en la revisión, o solo al acabarse el tiempo. Después ve su nivel en pantalla y su fila aparece en <b>Resultados</b>. Si dice «No se pudo entregar», que busque señal y pulse «Entregar ahora» enseguida.</p></li>
+      </ol>
+      <div class="note warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.01"/></svg>
+        <p><b>Margen de 10 minutos.</b> Si el examen llega a la Hoja más de 10 minutos después de su límite (por ejemplo, porque el celular se quedó sin internet), queda registrado como «Fuera de tiempo (no cuenta)» y el soldado no puede repetir hasta pasados 30 días.</p></div>
+    </div>
+    <figure class="shot"><div class="phone"><img src="img/soldados/guia/08-pregunta-vocabulario.webp" width="780" height="1200" alt="Pantalla del examen: pregunta 4 de 36, de vocabulario, con el reloj de tiempo restante" loading="lazy"></div>
+      <figcaption>Lo que verás en cada pantalla: idioma, pregunta y reloj.</figcaption></figure>
+  </div>
+
+  <h3>Si un soldado no puede empezar</h3>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Su celular dice</th><th>Causa</th><th>Qué hacer</th></tr></thead>
+    <tbody>
+      <tr><td>Esa clave no existe o no es de hoy</td><td>Mal escrita, o de otro día.</td><td>Revisa letra por letra en la pestaña Claves. Si es de otro día, genera una nueva.</td></tr>
+      <tr><td>Esa clave ya se usó</td><td>Otro examen la gastó (se ve la cédula en Claves).</td><td>Dale una clave libre.</td></tr>
+      <tr><td>Ya presentaste este examen hace poco</td><td>Tiene un intento de ese idioma en los últimos 30 días.</td><td>No puede presentarlo hoy. La fecha del intento está en la pestaña Intentos.</td></tr>
+      <tr><td>Revisa tu nombre y tu cédula</td><td>Nombre de menos de 5 letras o cédula fuera de 5 a 12 cifras.</td><td>Que corrija «Tus datos» y vuelva a intentarlo con la misma clave.</td></tr>
+      <tr><td>No hay conexión con el registro</td><td>Sin internet, o la Hoja no responde.</td><td>Busca otra red. La clave no se gasta hasta que empieza de verdad.</td></tr>
+      <tr><td>El registro aún no tiene preguntas</td><td>La pestaña Banco está vacía.</td><td>Certificación › Volver a cargar el banco de preguntas (o avisa al administrador).</td></tr>
+      <tr><td>No ve el botón «Presentar examen»</td><td>Le faltan lecciones o datos, o el modo Soldado no está activo.</td><td>Su tarjeta del idioma dice qué falta. Ese día no puede presentarlo.</td></tr>
+    </tbody></table></div>
+</div></section>
+
+<section class="s" id="pestanas"><div class="wrap">
+  <div class="s-h"><span class="s-n">5</span><div><h2>Las pestañas de la Hoja</h2><p>La Hoja crea cuatro pestañas. <b>Resultados</b> es el registro oficial; las demás son de control. No edites a mano las filas: la Hoja las usa para validar claves, plazos y certificados.</p></div></div>
+
+  <h3>Resultados: el registro oficial</h3>
+  <p class="muted">Una fila por examen entregado. Es lo que consulta el QR de los certificados.</p>
+  <figure class="shot" style="margin:0 0 18px">
+    <div class="gs" aria-label="Maqueta de la pestaña Resultados">
+      <div class="gs-fx"><span>A1</span><span style="border:0">ƒx &nbsp;Recibido</span></div>
+      <div class="gs-grid"><table>
+        <thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th><th>I</th><th>J</th><th>K</th><th>L</th><th>M</th><th>N</th><th>O</th><th>P</th><th>Q</th></tr></thead>
+        <tbody>
+          <tr><th>1</th><td>Recibido</td><td>Certificado</td><td>Fecha del examen</td><td>Nombre</td><td>Cédula</td><td>Grado</td><td>Unidad</td><td>Idioma</td><td>Nivel</td><td>Correctas</td><td>Total</td><td>Detalle por nivel</td><td>Minutos</td><td>Intento</td><td>Estado</td><td>Clave</td><td>Versión de la app</td></tr>
+          <tr><th>2</th><td>15/12/2026 8:38</td><td>VC-7K3QH-M9XPA</td><td>15/12/2026 8:10</td><td>Carlos Andrés Rodríguez Peña</td><td>1012345678</td><td>Soldado profesional</td><td>Batallón de ejemplo</td><td>Inglés</td><td>B1</td><td>21</td><td>36</td><td>A1 6/6 · A2 6/6 · B1 6/6 · B2 3/6 · C1 0/6 · C2 0/6</td><td>28</td><td>1</td><td>Válido</td><td>7HQ4KM</td><td>v49</td></tr>
+          <tr><th>3</th><td>15/12/2026 8:35</td><td>VC-Q4N8T-2HWRB</td><td>15/12/2026 8:11</td><td>Andrés Felipe Ruiz Torres</td><td>1098765432</td><td>Cabo tercero</td><td>Batallón de ejemplo</td><td>Inglés</td><td>A2</td><td>15</td><td>36</td><td>A1 6/6 · A2 4/6 · B1 2/6 · B2 2/6 · C1 1/6 · C2 0/6</td><td>24</td><td>2</td><td>Válido</td><td>R2WX9C</td><td>v49</td></tr>
+          <tr><th>4</th><td>15/12/2026 9:04</td><td>VC-8ZPM3-DK5YS</td><td>15/12/2026 8:11</td><td>Luis Eduardo Gómez Vargas</td><td>1034567812</td><td>Soldado regular</td><td>Batallón de ejemplo</td><td>Francés</td><td>A1</td><td>9</td><td>36</td><td>A1 5/6 · A2 2/6 · B1 1/6 · B2 1/6 · C1 0/6 · C2 0/6</td><td>30</td><td>1</td><td>Fuera de tiempo (no cuenta)</td><td>M5TJ8B</td><td>v49</td></tr>
+        </tbody></table></div>
+      <div class="gs-tabs"><span class="plus">+</span><span class="plus">≡</span><span class="on">Resultados</span><span>Intentos</span><span>Claves</span><span>Banco</span></div>
+    </div>
+    <p class="mock-note">Maqueta con datos de ejemplo. Desliza la tabla para ver todas las columnas.</p>
+  </figure>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Columna</th><th>Qué es</th></tr></thead>
+    <tbody>
+      <tr><td>Recibido</td><td>Cuándo llegó la entrega a la Hoja.</td></tr>
+      <tr><td>Certificado</td><td>El número del certificado (<span class="kbd">VC-XXXXX-XXXXX</span>), el mismo que sale junto al QR.</td></tr>
+      <tr><td>Fecha del examen</td><td>Cuándo empezó el examen.</td></tr>
+      <tr><td>Nombre, Cédula, Grado, Unidad</td><td>Los datos que tenía el soldado en la app al empezar.</td></tr>
+      <tr><td>Idioma, Nivel</td><td>Inglés, Francés o Danés; nivel de A1 a C2, o «Sin nivel».</td></tr>
+      <tr><td>Correctas, Total</td><td>Aciertos de 36.</td></tr>
+      <tr><td>Detalle por nivel</td><td>Aciertos de cada nivel, por ejemplo «B1 4/6».</td></tr>
+      <tr><td>Minutos</td><td>Lo que tardó (como máximo, 30).</td></tr>
+      <tr><td>Intento</td><td>Cuántos exámenes de ese idioma lleva esa cédula, contando este.</td></tr>
+      <tr><td>Estado</td><td><span class="tag ok">Válido</span> o <span class="tag no">Fuera de tiempo (no cuenta)</span>. Solo los válidos dan certificado.</td></tr>
+      <tr><td>Clave, Versión de la app</td><td>La clave usada y la versión de la app del soldado (para revisar incidencias).</td></tr>
+    </tbody></table></div>
+
+  <div class="grid" style="margin-top:10px">
+    <div class="card"><h3>Intentos</h3>
+      <p class="muted small">Una fila por examen empezado, aunque no se haya entregado: número de certificado, cédula, idioma, inicio, límite, estado y clave.</p>
+      <p class="small" style="margin:0"><span class="tag run">En curso</span> <span class="tag ok">Válido</span> <span class="tag no">Fuera de tiempo (no cuenta)</span></p>
+      <p class="muted small" style="margin:10px 0 0">Un examen que sigue «En curso» mucho después de su límite es de alguien que nunca entregó. Es la pestaña que manda en la regla de los 30 días.</p></div>
+    <div class="card"><h3>Claves</h3>
+      <p class="muted small" style="margin:0">Todas las claves generadas, con el día, cuándo se crearon y, si se usaron, la cédula, el idioma y la hora. Sirve para saber qué claves quedan libres y quién usó cada una.</p></div>
+    <div class="card"><h3>Banco</h3>
+      <p class="muted small" style="margin:0">Todas las preguntas con sus respuestas, por idioma y nivel. Se carga al instalar la Hoja y con «Certificación › Volver a cargar el banco de preguntas» cuando el administrador lo actualiza.</p></div>
+  </div>
+  <div class="note warn" style="margin-top:18px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+    <p><b>No compartas la Hoja con los soldados.</b> Las pestañas <b>Intentos</b> (columna «Respuestas (no compartir)») y <b>Banco</b> contienen las respuestas correctas. Compártela solo con supervisores y, si hace falta enseñar resultados, copia filas de Resultados.</p></div>
+</div></section>
+
+<section class="s" id="nota"><div class="wrap">
+  <div class="s-h"><span class="s-n">6</span><div><h2>Cómo califica la Hoja</h2><p>Cada examen tiene 6 preguntas por nivel (3 de gramática y 3 de vocabulario), elegidas al azar del banco. El nivel es el último aprobado seguido desde A1; aprobar un nivel es acertar 4 de 6.</p></div></div>
+  <div class="ladder" role="img" aria-label="Ejemplo: A1 6 de 6, A2 4 de 6, B1 2 de 6. Nivel final A2.">
+    <div class="on"><b>A1</b><small>Principiante</small><em>6/6 ✓</em></div>
+    <div class="on"><b>A2</b><small>Básico</small><em>4/6 ✓</em></div>
+    <div><b>B1</b><small>Intermedio</small><em>2/6 ✕</em></div>
+    <div class="no"><b>B2</b><small>Intermedio alto</small><em>2/6</em></div>
+    <div class="no"><b>C1</b><small>Avanzado</small><em>1/6</em></div>
+    <div class="no"><b>C2</b><small>Maestría</small><em>0/6</em></div>
+  </div>
+  <p class="muted">Ejemplo de la fila 3 de Resultados: nivel <b>A2</b>. Un nivel alto aprobado después de uno suspendido no cuenta. Con menos de 4 en A1, el nivel es «Sin nivel» y no hay certificado. Las preguntas sin contestar cuentan como falladas.</p>
+</div></section>
+
+<section class="s" id="verificar"><div class="wrap">
+  <div class="s-h"><span class="s-n">7</span><div><h2>Verificar un certificado</h2><p>Cualquier certificado se puede comprobar en segundos con la cámara del celular, sin entrar en la Hoja.</p></div></div>
+  <div class="duo">
+    <div>
+      <ol class="steps">
+        <li><h3>Escanea el QR del certificado</h3><p>Está abajo a la izquierda, junto al número del certificado. Sin QR, abre la página «Verificar certificado» de la app (verificar.html) y escribe ese número.</p></li>
+        <li><h3>Lee el resultado de la página</h3><p>La página «Verificar certificado» busca el número en la pestaña Resultados y enseña lo que hay registrado.</p></li>
+        <li><h3>Compara con la persona</h3><p>Nombre, grado y unidad, y las 4 últimas cifras de la cédula (las demás salen ocultas).</p></li>
+      </ol>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>La página dice</th><th>Significa</th></tr></thead>
+        <tbody>
+          <tr><td>Certificado válido</td><td>Está en el registro, es «Válido» y el nivel y la fecha coinciden con el papel.</td></tr>
+          <tr><td>Registrado, pero no cuenta</td><td>El examen existe pero quedó «Fuera de tiempo».</td></tr>
+          <tr><td>El registro no coincide</td><td>El nivel o la fecha del papel no son los del registro: el documento puede estar alterado.</td></tr>
+          <tr><td>No está en el registro</td><td>Ese número no existe en la Hoja del Ejército.</td></tr>
+        </tbody></table></div>
+      <p class="muted small">También puedes buscar el número del certificado en la columna B de Resultados (Ctrl+F en la Hoja).</p>
+      <figure class="shot" style="margin-top:14px"><div class="panel"><img src="img/soldados/guia/14-verificar-numero.webp" width="780" height="840" alt="Página Verificar certificado sin QR: campo Número del certificado con VC-7K3QH-M9XPA y botón Comprobar" loading="lazy"></div>
+        <figcaption>Sin QR: se escribe el número y «Comprobar».</figcaption></figure>
+    </div>
+    <div>
+      <figure class="shot"><div class="phone"><img src="img/soldados/guia/13-verificar.webp" width="780" height="1280" alt="Página Verificar certificado: Certificado válido. Está en el registro del Ejército" loading="lazy"></div>
+        <figcaption>La página del QR con un certificado válido.</figcaption></figure>
+    </div>
+  </div>
+  <figure class="shot" style="margin:0"><div class="cert"><img src="img/soldados/guia/10-certificado.webp" width="1400" height="1082" alt="Certificado de ejemplo con el QR abajo a la izquierda y el número VC-7K3QH-M9XPA" loading="lazy"></div>
+    <figcaption>Certificado de ejemplo: el QR y el número van abajo a la izquierda.</figcaption></figure>
+</div></section>
+
+<section class="s" id="preguntas"><div class="wrap">
+  <div class="s-h"><span class="s-n">8</span><div><h2>Preguntas frecuentes</h2></div></div>
+  <details class="faq"><summary>¿Puedo generar las claves el día antes?</summary><div>No sirve: cada clave vale solo el día en que se crea (hora de Colombia). Genéralas la mañana del examen.</div></details>
+  <details class="faq"><summary>Generé claves de más. ¿Hay que borrarlas?</summary><div>No. Las que no se usan dejan de valer a medianoche y no hacen daño.</div></details>
+  <details class="faq"><summary>Un soldado se quedó sin internet a mitad del examen.</summary><div>Puede seguir contestando: las preguntas ya están en su celular. Al terminar, la entrega queda pendiente y se envía sola al volver la red, o con «Entregar ahora». Tiene hasta 10 minutos después de su límite de 30 minutos; después, el examen queda «Fuera de tiempo (no cuenta)».</div></details>
+  <details class="faq"><summary>Un soldado terminó la última pregunta pero no sale su nota.</summary><div>Le falta entregar: en la pantalla «Revisa tus respuestas» tiene que pulsar «Entregar examen». Si no lo hace, el examen se entrega solo al acabarse sus 30 minutos.</div></details>
+  <details class="faq"><summary>Un soldado cerró la app sin querer.</summary><div>Al abrirla de nuevo sigue donde iba (Zona Soldado › Seguir el examen). El reloj no se detuvo mientras estaba cerrada.</div></details>
+  <details class="faq"><summary>¿Se puede repetir un examen por una incidencia?</summary><div>La Hoja no deja empezar otro examen del mismo idioma con la misma cédula hasta 30 días después del intento anterior, aunque ese intento no se entregara. Por eso conviene comprobar internet y batería antes de dar la clave.</div></details>
+  <details class="faq"><summary>¿El soldado puede ver las respuestas correctas?</summary><div>No. Las respuestas solo están en las pestañas Banco e Intentos de la Hoja. El celular recibe las preguntas sin respuestas y solo ve sus aciertos por nivel.</div></details>
+  <details class="faq"><summary>¿Quién instala la Hoja?</summary><div>Una cuenta del Ejército, una sola vez: pega el script en Extensiones › Apps Script, pone la clave del banco, ejecuta «instalar» y la publica como aplicación web. Su dirección se pone en la app. Si la Hoja cambia de cuenta, hay que actualizar esa dirección en la app.</div></details>
+  <div class="cta"><a class="btn" href="guia-examen.html">Guía para soldados</a><a class="btn sec" href="./#/soldado">Zona Soldado</a></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">Programa de idiomas para soldados · Vocabulario. Las capturas son de la app y la Hoja es una maqueta, todo con datos de ejemplo.</div></footer>
+</body>
+</html>
