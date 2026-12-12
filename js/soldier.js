@@ -464,7 +464,8 @@ function activationHtml(){
           placeholder="XXXXX-XXXXX" value="${h(pretty(pre))}"></label>
       <button type="button" class="glass-btn glass-btn--pri glass-btn--lg glass-btn--block" id="sd-go">${IC("lock-open", "bold", 20)}Activar</button>
       <p class="sd-msg" id="sd-msg" role="status" aria-live="polite"></p>
-    </div></div>`;
+    </div>
+    <a class="card hm-row" href="beneficios.html"><span class="hm-ric" aria-hidden="true">${IC("medal", "bold", 18)}</span><span class="hm-rt">Beneficios de ser soldado<small>Salario, salud, vivienda, retiro e idiomas</small></span>${IC("caret-right", "bold", 16, "hm-chev")}</a></div>`;
 }
 function wireActivation(){
   const inp = $("sd-code"), go = $("sd-go"), msg = $("sd-msg"); if(!inp || !go) return;
@@ -543,6 +544,7 @@ function mainHtml(){
     ${profileHtml()}
     <section class="sd-sec" aria-labelledby="sd-lh"><h2 id="sd-lh">Para soldados</h2><div class="sd-links">
       <a class="card hm-row" href="#/soldado/otan"><span class="hm-ric" aria-hidden="true">${IC("chats-circle", "bold", 18)}</span><span class="hm-rt">Alfabeto de radio OTAN<small>Alfa, Bravo, Charlie… con su pronunciación</small></span>${IC("caret-right", "bold", 16, "hm-chev")}</a>
+      <a class="card hm-row" href="beneficios.html"><span class="hm-ric" aria-hidden="true">${IC("medal", "bold", 18)}</span><span class="hm-rt">Beneficios de ser soldado<small>Salario, salud, vivienda, retiro e idiomas</small></span>${IC("caret-right", "bold", 16, "hm-chev")}</a>
       <a class="card hm-row" href="#/juegos?t=militar"><span class="hm-ric" aria-hidden="true">${IC("game-controller", "bold", 18)}</span><span class="hm-rt">Juegos de soldados<small>Con la jerga del ejército en cada idioma</small></span>${IC("caret-right", "bold", 16, "hm-chev")}</a>
     </div></section>
     <p class="sd-p">El danés, las jergas de oficios y los deportes de combate ya están abiertos. Para quitar el modo Soldado: Ajustes › Para mayores.</p>

@@ -2085,7 +2085,7 @@ let rv = null;
 /* «Descargar todo»: la app va a la caché del shell actual (la de sw.js) y los documentos, la gramática, los dibujos y los
    audios del idioma actual a vocab-media, que se conserva entre versiones. 6 descargas a la vez, con progreso y Cancelar.
    Pide con cache:"no-store" para que sw.js no lo guarde otra vez por su cuenta. */
-const OFF_SHELL = "vocab-shell-v49", OFF_MEDIA = "vocab-media";   /* los mismos nombres que sw.js */
+const OFF_SHELL = "vocab-shell-v50", OFF_MEDIA = "vocab-media";   /* los mismos nombres que sw.js */
 const OFF_APP = ["index.html", "privacy.html", "manifest.webmanifest", "data/index.json", "data/map.json", "data/game.json",
   "data/sprites.json", "js/motion.js", "js/gestures.js", "js/lesson.js", "js/learn.js", "js/sfx.js", "js/farm.js", "js/games.js", "js/lince.js", "data/lince.json", "js/party.js", "data/party.json", "img/games/impostor.png", "img/games/ordenar.png", "js/buddy.js", "js/album.js", "js/rewards.js",
   "js/save.js", "js/sync.js", "js/gate.js", "js/settings.js", "js/review.js", "js/shop.js", "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
@@ -2119,7 +2119,7 @@ const OFF_APP = ["index.html", "privacy.html", "manifest.webmanifest", "data/ind
   "js/tech-boot.js",
   "js/flyer.js", "img/games/pajarito.png", "js/topos.js", "img/games/topos.png", "js/cuartel.js", "js/wordplay.js", "js/quiz.js", "js/grammargames.js", "img/games/cuartel.png", "img/games/adivina.png", "img/games/sopa.png", "img/games/crucigrama.png", "img/games/concurso.png", "img/games/verdadero.png", "img/games/cajas.png", "img/games/flechas.png", "img/games/ordenafrase.png", "img/games/completa.png", "img/games/detective.png",
   "js/ielts-boot.js",
-  "js/soldier.js", "data/soldados/config.json", "data/soldados/codes.json", "verificar.html",
+  "js/soldier.js", "data/soldados/config.json", "data/soldados/codes.json", "verificar.html", "beneficios.html",
   "img/games/memoria.png", "img/games/lluvia.png", "img/games/globos.png", "img/games/letras.png", "img/games/lince.png",
   "img/pj/zorro.png", "img/pj/loro.png"];
 /* OFF_APP = SHELL de sw.js. Lo de LAZY (sw.js) que es del niño, los fondos de Pajarito volador, va en los dibujos */
@@ -3777,48 +3777,48 @@ renderTabbar(); wireNav(); renderLangs(); wireLangs(); watchBar();
 document.addEventListener("DOMContentLoaded", () => { renderLangs(); updBadge(); paintCoins(); calmMaybe(); bus.emit("boot"); route(); });
 </script>
 <!-- ?v= es la VERSION de sw.js (se sube con ella): así una versión nueva no sale con módulos viejos de la caché HTTP -->
-<script src="js/motion.js?v=49"></script>
-<script src="js/gestures.js?v=49"></script>
-<script src="js/keys.js?v=49"></script>
-<script src="js/ctxmenu.js?v=49"></script>
-<script src="js/lesson.js?v=49"></script>
-<script src="js/learn.js?v=49"></script>
-<script src="js/sfx.js?v=49"></script>
-<script src="js/shop.js?v=49"></script>
-<script src="js/farm.js?v=49"></script>
-<script src="js/games.js?v=49"></script>
-<script src="js/lince.js?v=49"></script>
-<script src="js/party.js?v=49"></script>
-<script src="js/buddy.js?v=49"></script>
-<script src="js/album.js?v=49"></script>
-<script src="js/rewards.js?v=49"></script>
-<script src="js/army.js?v=49"></script>
-<script src="js/flyer.js?v=49"></script>
-<script src="js/topos.js?v=49"></script>
-<script src="js/cuartel.js?v=49"></script>
-<script src="js/wordplay.js?v=49"></script>
-<script src="js/quiz.js?v=49"></script>
-<script src="js/grammargames.js?v=49"></script>
-<script src="js/save.js?v=49"></script>
-<script src="js/sync.js?v=49"></script>
-<script src="js/gate.js?v=49"></script>
-<script src="js/settings.js?v=49"></script>
-<script src="js/review.js?v=49"></script>
-<script src="js/season.js?v=49"></script>
-<script src="js/shortcuts.js?v=49"></script>
-<script src="js/mailbox.js?v=49"></script>
-<script src="js/phrases.js?v=49"></script>
-<script src="js/parrot.js?v=49"></script>
-<script src="js/calls.js?v=49"></script>
-<script src="js/stories.js?v=49"></script>
-<script src="js/chant.js?v=49"></script>
-<script src="js/simon.js?v=49"></script>
-<script src="js/oido.js?v=49"></script>
-<script src="js/hunter-boot.js?v=49"></script>
-<script src="js/ielts-boot.js?v=49"></script>
-<script src="js/tech-boot.js?v=49"></script>
-<script src="js/soldier.js?v=49"></script>
-<script src="js/welcome.js?v=49"></script>
-<script src="js/navmotion.js?v=49"></script>
+<script src="js/motion.js?v=50"></script>
+<script src="js/gestures.js?v=50"></script>
+<script src="js/keys.js?v=50"></script>
+<script src="js/ctxmenu.js?v=50"></script>
+<script src="js/lesson.js?v=50"></script>
+<script src="js/learn.js?v=50"></script>
+<script src="js/sfx.js?v=50"></script>
+<script src="js/shop.js?v=50"></script>
+<script src="js/farm.js?v=50"></script>
+<script src="js/games.js?v=50"></script>
+<script src="js/lince.js?v=50"></script>
+<script src="js/party.js?v=50"></script>
+<script src="js/buddy.js?v=50"></script>
+<script src="js/album.js?v=50"></script>
+<script src="js/rewards.js?v=50"></script>
+<script src="js/army.js?v=50"></script>
+<script src="js/flyer.js?v=50"></script>
+<script src="js/topos.js?v=50"></script>
+<script src="js/cuartel.js?v=50"></script>
+<script src="js/wordplay.js?v=50"></script>
+<script src="js/quiz.js?v=50"></script>
+<script src="js/grammargames.js?v=50"></script>
+<script src="js/save.js?v=50"></script>
+<script src="js/sync.js?v=50"></script>
+<script src="js/gate.js?v=50"></script>
+<script src="js/settings.js?v=50"></script>
+<script src="js/review.js?v=50"></script>
+<script src="js/season.js?v=50"></script>
+<script src="js/shortcuts.js?v=50"></script>
+<script src="js/mailbox.js?v=50"></script>
+<script src="js/phrases.js?v=50"></script>
+<script src="js/parrot.js?v=50"></script>
+<script src="js/calls.js?v=50"></script>
+<script src="js/stories.js?v=50"></script>
+<script src="js/chant.js?v=50"></script>
+<script src="js/simon.js?v=50"></script>
+<script src="js/oido.js?v=50"></script>
+<script src="js/hunter-boot.js?v=50"></script>
+<script src="js/ielts-boot.js?v=50"></script>
+<script src="js/tech-boot.js?v=50"></script>
+<script src="js/soldier.js?v=50"></script>
+<script src="js/welcome.js?v=50"></script>
+<script src="js/navmotion.js?v=50"></script>
 </body>
 </html>
