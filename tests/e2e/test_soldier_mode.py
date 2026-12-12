@@ -270,6 +270,19 @@ def test_exam_supervisor_key_level_and_pdf():
         for i in range(36):
             page.wait_for_function(f"() => (JSON.parse(localStorage.getItem('soldier')).cur || {{ans: []}}).ans.length === {i} && !!document.querySelector('#sd-exam [data-o]')")
             page.click(f'#sd-exam [data-o="{1 if i < 18 or (18 <= i < 24 and i % 6 < 3) else 0}"]')
+            if i == 1:   # volver atrás, cambiar la segunda y dejarla como estaba: no se entrega nada aún
+                page.click('#sd-exam [data-nav="prev"]')
+                page.wait_for_selector('#sd-exam [data-o="1"].sel')
+                page.click('#sd-exam [data-o="2"]')
+                page.wait_for_function("() => JSON.parse(localStorage.getItem('soldier')).cur.ans[1] === 2")
+                page.click('#sd-exam [data-nav="prev"]')
+                page.click('#sd-exam [data-o="1"]')
+                page.wait_for_function("() => JSON.parse(localStorage.getItem('soldier')).cur.ans[1] === 1 && !!document.querySelector('#sd-exam [data-nav=\"prev\"]:not([disabled])')")
+                assert "Pregunta 3 de 36" in page.inner_text("#sd-exam")
+        # tras la última sale la revisión; no se entrega hasta pulsar «Entregar examen»
+        page.wait_for_selector("#sd-review")
+        assert page.locator("#sd-review .sd-gn.on").count() == 36 and fake.posts[-1]["action"] == "start"
+        page.click("#sd-submit")
         page.wait_for_selector("#sd-res", timeout=8000)
         sub = fake.posts[-1]
         assert sub["action"] == "submit" and sub["id"] == cur["id"] and len(sub["ans"]) == 36, sub
@@ -324,6 +337,53 @@ def test_time_runs_out_and_offline_delivery_waits():
         page.wait_for_selector("#sd-res", timeout=8000)
         r = _rec(page)
         assert "cur" not in r and r["ex"]["english"][0]["ok"] == 3 and fake.posts[-1]["ans"] == [1, 1, 1], fake.posts[-1]
+    finally:
+        page.context.close()
+
+
+def test_exam_review_shows_unanswered_and_waits():
+    fake = _Sheet()
+    page = _page(fake=fake)
+    try:
+        C.seed(page, _exam_keys(), "#/soldado")
+        _begin(page)
+        page.wait_for_selector("#sd-exam")
+        page.click('#sd-exam [data-o="1"]')
+        page.wait_for_function("() => JSON.parse(localStorage.getItem('soldier')).cur.ans.length === 1")
+        page.click('#sd-exam [data-nav="next"]')   # se salta la 2
+        page.wait_for_function("() => document.querySelector('#sd-exam').textContent.includes('Pregunta 3 de 36')")
+        page.click('#sd-exam [data-nav="rev"]')
+        page.wait_for_selector("#sd-review")
+        assert "faltan 35 preguntas" in page.inner_text("#sd-review") and page.locator("#sd-review .sd-gn.on").count() == 1
+        page.click('#sd-review [data-p="1"]')
+        page.wait_for_function("() => document.querySelector('#sd-exam').textContent.includes('Pregunta 2 de 36')")
+        page.click('#sd-exam [data-o="0"]')
+        page.wait_for_function("() => document.querySelector('#sd-exam').textContent.includes('Pregunta 3 de 36')")
+        assert fake.posts[-1]["action"] == "start"
+        page.click('#sd-exam [data-nav="rev"]')
+        page.click("#sd-submit")
+        page.wait_for_selector("#sd-res", timeout=8000)
+        sub = fake.posts[-1]
+        assert sub["action"] == "submit" and sub["ans"] == [1, 0], sub
+    finally:
+        page.context.close()
+
+
+def test_verify_page_by_typed_number():
+    page = C.new_page("phone", soldier=None)
+    page.context.route("**/data/soldados/config.json", lambda r: r.fulfill(status=200, content_type="application/json", body='{"sheetUrl": "https://sheet.example/exec"}'))
+    page.context.route("https://sheet.example/**", lambda r: r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"},
+        body=json.dumps({"found": "VC-ABCDE-23456" in r.request.url, "nombre": "Guiorgi Parra Puerta", "cedula": "****5678", "nivel": "B1", "idioma": "Inglés", "fecha": "2026-03-11", "estado": "Válido"})))
+    try:
+        page.goto(C.base_url(page) + "/verificar.html", wait_until="domcontentloaded")
+        assert page.is_visible("#code") and not page.is_visible("#state")
+        page.fill("#code", "vc abcde 23456")
+        page.click("#ask button")
+        page.wait_for_function("() => document.getElementById('state').textContent.includes('válido')")
+        assert page.input_value("#code") == "VC-ABCDE-23456" and "Guiorgi Parra Puerta" in page.inner_text("#data")
+        page.fill("#code", "VC-ZZZZZ-99999")
+        page.click("#ask button")
+        page.wait_for_function("() => document.getElementById('state').textContent.includes('no está en el registro')")
     finally:
         page.context.close()
 

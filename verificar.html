@@ -25,12 +25,25 @@ h1{margin:8px 0 4px;font:800 26px/1.2 ui-rounded,system-ui,sans-serif;color:var(
 dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
 dt{color:var(--label2)}dd{margin:0;font-weight:600}
 .note{font-size:15px;color:var(--label2)}
+form{display:grid;gap:10px}
+label{font-weight:600}
+input{font:600 20px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;text-transform:uppercase;padding:12px 14px;border-radius:12px;
+  border:1px solid rgba(60,60,67,.3);background:var(--bg);color:var(--label);min-height:48px;width:100%}
+button{min-height:48px;border:0;border-radius:12px;background:var(--brand);color:#fff;font:700 17px/1 system-ui,sans-serif;cursor:pointer}
+@media (prefers-color-scheme:dark){button{color:#000}}
+.hint{margin:0;font-size:14px;color:var(--label2)}
 </style>
 </head>
 <body>
 <main>
   <h1>Verificar certificado</h1>
   <p class="sub">Certificado de nivel de idioma · Programa de idiomas para soldados</p>
+  <form class="card" id="ask" novalidate>
+    <label for="code">Número del certificado</label>
+    <input id="code" name="id" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="VC-XXXXX-XXXXX" maxlength="20">
+    <p class="hint">Está abajo a la izquierda del certificado, junto al código QR.</p>
+    <button type="submit">Comprobar</button>
+  </form>
   <div class="card" id="state" role="status" aria-live="polite"><div class="st wait"><i aria-hidden="true">…</i><span>Comprobando…</span></div></div>
   <div class="card"><dl id="data"></dl></div>
   <p class="note">El certificado vale solo si aparece como «Válido» en el registro del Ejército. Un examen repetido antes de tiempo no cuenta.</p>
@@ -41,24 +54,40 @@ dt{color:var(--label2)}dd{margin:0;font-weight:600}
 const Q = new URLSearchParams(location.search);
 const LANG = {en: "Inglés", fr: "Francés", da: "Danés"};
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
-const id = (Q.get("id") || "").trim().toUpperCase();
-const claim = {nivel: Q.get("n") || "", idioma: LANG[Q.get("l")] || "", fecha: Q.get("d") || ""};
+const norm = v => { const t = String(v || "").toUpperCase().replace(/[^0-9A-Z]/g, ""); return t.length === 12 && t.startsWith("VC") ? `VC-${t.slice(2, 7)}-${t.slice(7)}` : String(v || "").trim().toUpperCase(); };
 const st = (cls, icon, t) => { document.getElementById("state").innerHTML = `<div class="st ${cls}"><i aria-hidden="true">${icon}</i><span>${esc(t)}</span></div>`; };
 const rows = o => { document.getElementById("data").innerHTML = Object.entries(o).filter(([, v]) => v).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join(""); };
-rows({"Código": id, "Nivel": claim.nivel, "Idioma": claim.idioma, "Fecha": claim.fecha});
-if(!/^VC-[0-9A-Z]{5}-[0-9A-Z]{5}$/.test(id)){ st("bad", "!", "Este enlace no tiene un código de certificado válido."); return; }
-fetch("data/soldados/config.json", {cache: "no-cache"}).then(r => r.json()).then(c => {
-  const url = c && typeof c.sheetUrl === "string" && /^https:\/\//.test(c.sheetUrl) ? c.sheetUrl : "";
-  if(!url){ st("wait", "?", "La comprobación en línea aún no está configurada. Pide el registro a la unidad."); return; }
-  return fetch(url + (url.includes("?") ? "&" : "?") + "id=" + encodeURIComponent(id)).then(r => r.json()).then(d => {
-    if(!d || !d.found){ st("bad", "✕", "Este certificado no está en el registro del Ejército."); return; }
-    rows({"Código": id, "Nombre": d.nombre, "Cédula": d.cedula, "Grado": d.grado, "Unidad": d.unidad, "Idioma": d.idioma, "Nivel": d.nivel, "Fecha": d.fecha, "Estado": d.estado});
-    const same = (!claim.nivel || claim.nivel === "-" || claim.nivel === d.nivel || (claim.nivel === "-" && /sin/i.test(d.nivel))) && (!claim.fecha || claim.fecha === d.fecha);
-    if(d.estado !== "Válido") st("bad", "✕", `Registrado, pero no cuenta: ${d.estado}.`);
-    else if(!same) st("bad", "✕", "El registro no coincide con lo que dice el certificado.");
-    else st("ok", "✓", "Certificado válido. Está en el registro del Ejército.");
-  });
-}).catch(() => st("wait", "?", "No se pudo comprobar ahora. Revisa la conexión y vuelve a intentarlo."));
+const show = on => { document.getElementById("state").hidden = !on; document.getElementById("data").parentNode.hidden = !on; };
+let cfgP = null;
+const sheet = () => cfgP || (cfgP = fetch("data/soldados/config.json", {cache: "no-cache"}).then(r => r.json()).then(c => c && typeof c.sheetUrl === "string" && /^https:\/\//.test(c.sheetUrl) ? c.sheetUrl : ""));
+function check(id, claim){
+  show(true);
+  rows({"Código": id, "Nivel": claim.nivel, "Idioma": claim.idioma, "Fecha": claim.fecha});
+  if(!/^VC-[0-9A-Z]{5}-[0-9A-Z]{5}$/.test(id)){ st("bad", "!", "Ese no es un número de certificado. Tiene la forma VC-XXXXX-XXXXX."); return; }
+  st("wait", "…", "Comprobando…");
+  sheet().then(url => {
+    if(!url){ st("wait", "?", "La comprobación en línea aún no está configurada. Pide el registro a la unidad."); return; }
+    return fetch(url + (url.includes("?") ? "&" : "?") + "id=" + encodeURIComponent(id)).then(r => r.json()).then(d => {
+      if(!d || !d.found){ st("bad", "✕", "Este certificado no está en el registro del Ejército."); return; }
+      rows({"Código": id, "Nombre": d.nombre, "Cédula": d.cedula, "Grado": d.grado, "Unidad": d.unidad, "Idioma": d.idioma, "Nivel": d.nivel, "Fecha": d.fecha, "Estado": d.estado});
+      const same = (!claim.nivel || claim.nivel === "-" || claim.nivel === d.nivel) && (!claim.fecha || claim.fecha === d.fecha);
+      if(d.estado !== "Válido") st("bad", "✕", `Registrado, pero no cuenta: ${d.estado}.`);
+      else if(!same) st("bad", "✕", "El registro no coincide con lo que dice el certificado.");
+      else st("ok", "✓", "Certificado válido. Está en el registro del Ejército.");
+    });
+  }).catch(() => st("wait", "?", "No se pudo comprobar ahora. Revisa la conexión y vuelve a intentarlo."));
+}
+/* con el QR llega todo en la dirección; sin él, se escribe el número a mano */
+const id0 = norm(Q.get("id"));
+const form = document.getElementById("ask"), inp = document.getElementById("code");
+if(id0){ form.hidden = true; check(id0, {nivel: Q.get("n") || "", idioma: LANG[Q.get("l")] || "", fecha: Q.get("d") || ""}); }
+else show(false);
+form.addEventListener("submit", ev => {
+  ev.preventDefault();
+  const id = norm(inp.value); inp.value = id;
+  try{ history.replaceState(null, "", "?id=" + encodeURIComponent(id)); }catch(e){}
+  check(id, {nivel: "", idioma: "", fecha: ""});
+});
 })();
 </script>
 </body>

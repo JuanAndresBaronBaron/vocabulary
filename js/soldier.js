@@ -421,6 +421,14 @@ const CSS = `
 .sd-o{min-height:56px;padding:10px 16px;border:0;border-radius:14px;background:var(--fill);color:var(--label);text-align:left;cursor:pointer;
   font:700 1.125rem/1.25 var(--f-text,system-ui);display:flex;flex-direction:column;justify-content:center;gap:2px}
 .sd-o:active{background:var(--fill2)}
+.sd-o.sel{background:var(--brand-soft);box-shadow:inset 0 0 0 2px var(--brand-fill);color:var(--brand-ink)}
+.sd-nav{display:flex;justify-content:space-between;gap:8px;margin:16px 0 0}
+.sd-nav .glass-btn[disabled]{opacity:.4}
+.sd-tor{display:block;width:100%;min-height:44px;margin:8px 0 0;border:0;background:none;color:var(--brand-tint);font:700 .9688rem/1.3 var(--f-text,system-ui);cursor:pointer}
+.sd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px;margin:12px 0}
+.sd-gn{min-height:48px;border:0;border-radius:12px;background:var(--fill);color:var(--label2);font:800 1.0625rem/1 var(--f-round,system-ui);cursor:pointer;font-variant-numeric:tabular-nums}
+.sd-gn.on{background:var(--brand-fill);color:#fff}
+.sd-warn{font-weight:600}
 .sd-o .ipa{font-weight:500;font-size:.9375rem;color:var(--label2)}
 .sd-time.low{color:var(--miss-ink,#8E8E93)}
 .sd-res{text-align:center;padding:24px 16px}
@@ -553,6 +561,7 @@ function wireMain(){
       a.innerHTML = `<div class="sd-rules" role="group" aria-label="Antes de empezar"><b>Antes de empezar</b><ul>
           <li>${LV.length * CFG.perLevel} preguntas, de A1 a C2, y ${CFG.minutes} minutos.</li>
           <li>Un solo intento: el próximo será dentro de ${CFG.days} días.</li>
+          <li>Puedes volver a cualquier pregunta y cambiarla. Al final revisas y pulsas «Entregar examen».</li>
           <li>Si sales, el tiempo sigue corriendo. Al acabar el tiempo se corrige con lo que hayas contestado.</li>
           <li>Se presenta delante de tu supervisor: él te da la clave de hoy, que sirve para un solo examen.</li>
           <li>Hazlo tú solo, sin ayuda ni traductor.</li></ul>
@@ -587,30 +596,60 @@ const START_ERR = {clave: "Esa clave no existe o no es de hoy. Pídela a tu supe
 const resultHash = r => `#/soldado/resultado/${encodeURIComponent(r.L)}/${encodeURIComponent(r.e.id)}`;
 const navTo = hsh => { if(typeof W.navTo === "function") W.navTo(hsh); else location.hash = hsh; };
 
-/* el examen, pregunta a pregunta (sin volver atrás ni ver si acertó) */
+/* el examen, pregunta a pregunta (sin ver si acertó): se puede ir y volver entre preguntas y, al final, revisar y
+   entregar con «Entregar examen». cur.pos es la pregunta abierta (cur.qs.length = la hoja de revisión); cur.ans[i] es
+   la opción elegida o null. El tiempo sigue corriendo y al acabarse se entrega lo que haya */
 let tick = 0;
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const answered = c => (c.ans || []).filter(x => typeof x === "number").length;
+const posOf = c => { const n = c.qs.length, p = +c.pos; return Number.isInteger(p) && p >= 0 && p <= n ? p : Math.min((c.ans || []).length, n); };
+function goPos(p){ const c = rec().cur; if(!isObj(c) || c.done) return; put({cur: Object.assign({}, c, {pos: p})}); examPaint(); }
 function examPaint(){
   clearInterval(tick);
   const cur = rec().cur, a = app(); if(!a) return;
   if(!isObj(cur)){ location.replace("#/soldado"); return; }
-  const i = (cur.ans || []).length, q = cur.qs[i];
-  if(cur.done || !q || Date.now() >= deadline(cur)){ done(); return; }
-  const n = cur.qs.length, code = (LANGS[cur.lang] || {}).code || "";
-  const qt = q.k === "g" ? `<span lang="${h(code)}">${h(q.s).replace(/_{2,}/g, '<span class="bl" aria-label="hueco"></span>')}</span>`
-    : `¿Cómo se dice «${h(q.es)}» en ${h(langName(cur.lang).toLowerCase())}?`;
-  a.innerHTML = `<div class="sd"><div class="card sd-q" id="sd-exam">
-    <div class="sd-qh"><span>${h(langName(cur.lang))} · Pregunta ${i + 1} de ${n}</span><span class="sd-time" id="sd-time" aria-label="Tiempo que queda">${IC("timer", "bold", 16)} ${mmss(deadline(cur) - Date.now())}</span></div>
-    <div class="sd-bar" aria-hidden="true"><i style="width:${Math.round(i / n * 100)}%"></i></div>
-    <p class="sd-qt" id="sd-qt">${qt}</p>
-    <div class="sd-os" role="group" aria-labelledby="sd-qt">${q.o.map((o, j) => `<button type="button" class="sd-o" data-o="${j}"><span lang="${h(code)}">${h(o)}</span>${q.k === "v" && q.ipa && q.ipa[j] && typeof ipaHtml === "function" ? ipaHtml(q.ipa[j], code) : ""}</button>`).join("")}</div>
-  </div></div>`;
-  a.querySelectorAll("[data-o]").forEach(b => b.onclick = () => {
-    const c = rec().cur; if(!isObj(c) || (c.ans || []).length !== i) return;
-    haptic("selection");
-    put({cur: Object.assign({}, c, {ans: [...(c.ans || []), +b.dataset.o]})});
-    examPaint();
-  });
+  if(cur.done || !Array.isArray(cur.qs) || !cur.qs.length || Date.now() >= deadline(cur)){ done(); return; }
+  const n = cur.qs.length, i = posOf(cur), ans = cur.ans || [], code = (LANGS[cur.lang] || {}).code || "", got = answered(cur);
+  const head = t => `<div class="sd-qh"><span>${t}</span><span class="sd-time" id="sd-time" aria-label="Tiempo que queda">${IC("timer", "bold", 16)} ${mmss(deadline(cur) - Date.now())}</span></div>
+    <div class="sd-bar" aria-hidden="true"><i style="width:${Math.round(got / n * 100)}%"></i></div>`;
+  if(i >= n){   /* la hoja de revisión */
+    const miss = n - got;
+    a.innerHTML = `<div class="sd"><div class="card sd-q" id="sd-review">
+      ${head(`${h(langName(cur.lang))} · Revisión`)}
+      <h1 class="sd-qt">Revisa tus respuestas</h1>
+      <p class="sd-p">${miss ? `Te ${miss === 1 ? "falta 1 pregunta" : `faltan ${miss} preguntas`} sin responder (en gris). Toca un número para volver a esa pregunta.` : "Respondiste todas. Toca un número si quieres cambiar alguna respuesta."}</p>
+      <div class="sd-grid" role="group" aria-label="Preguntas">${cur.qs.map((q, k) => `<button type="button" class="sd-gn${typeof ans[k] === "number" ? " on" : ""}" data-p="${k}" aria-label="Pregunta ${k + 1}${typeof ans[k] === "number" ? ", respondida" : ", sin responder"}">${k + 1}</button>`).join("")}</div>
+      <p class="sd-p sd-warn">Al entregar ya no podrás cambiar nada.</p>
+      <div class="sd-acts" style="justify-content:center"><button type="button" class="glass-btn glass-btn--pri" id="sd-submit">${IC("paper-plane-tilt", "fill", 18)}Entregar examen</button></div>
+    </div></div>`;
+    a.querySelectorAll("[data-p]").forEach(b => b.onclick = () => goPos(+b.dataset.p));
+    $("sd-submit").onclick = () => {
+      const c = rec().cur; if(!isObj(c) || c.done) return;
+      haptic("success"); put({cur: Object.assign({}, c, {done: Date.now()})}); done();
+    };
+  }else{
+    const q = cur.qs[i];
+    const qt = q.k === "g" ? `<span lang="${h(code)}">${h(q.s).replace(/_{2,}/g, '<span class="bl" aria-label="hueco"></span>')}</span>`
+      : `¿Cómo se dice «${h(q.es)}» en ${h(langName(cur.lang).toLowerCase())}?`;
+    a.innerHTML = `<div class="sd"><div class="card sd-q" id="sd-exam">
+      ${head(`${h(langName(cur.lang))} · Pregunta ${i + 1} de ${n}`)}
+      <p class="sd-qt" id="sd-qt">${qt}</p>
+      <div class="sd-os" role="group" aria-labelledby="sd-qt">${q.o.map((o, j) => `<button type="button" class="sd-o${ans[i] === j ? " sel" : ""}" data-o="${j}" aria-pressed="${ans[i] === j}"><span lang="${h(code)}">${h(o)}</span>${q.k === "v" && q.ipa && q.ipa[j] && typeof ipaHtml === "function" ? ipaHtml(q.ipa[j], code) : ""}</button>`).join("")}</div>
+      <div class="sd-nav"><button type="button" class="glass-btn" data-nav="prev"${i ? "" : " disabled"}>${IC("caret-left", "bold", 18)}Anterior</button>
+        <button type="button" class="glass-btn" data-nav="next">${i < n - 1 ? "Siguiente" : "Revisar"}${IC("caret-right", "bold", 18)}</button></div>
+      <button type="button" class="sd-tor" data-nav="rev">Revisar y entregar (${got} de ${n} respondidas)</button>
+    </div></div>`;
+    a.querySelectorAll("[data-o]").forEach(b => b.onclick = () => {
+      const c = rec().cur; if(!isObj(c) || c.done || posOf(c) !== i) return;
+      haptic("selection");
+      const nx = (c.ans || []).slice(); while(nx.length < i) nx.push(null); nx[i] = +b.dataset.o;
+      /* sigue a la próxima sin responder; tras la última, a la revisión */
+      let p = i + 1; while(p < n && typeof nx[p] === "number") p++;
+      put({cur: Object.assign({}, c, {ans: nx, pos: p})});
+      examPaint();
+    });
+    a.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => goPos(b.dataset.nav === "prev" ? Math.max(0, i - 1) : b.dataset.nav === "next" ? i + 1 : n));
+  }
   tick = setInterval(() => {
     const c = rec().cur, t = $("sd-time");
     if(!isObj(c) || hp() !== "soldado/examen" || !t){ clearInterval(tick); return; }
