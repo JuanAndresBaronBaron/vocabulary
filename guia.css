@@ -190,3 +190,10 @@ details.faq>div{padding:0 18px 16px;color:var(--ink2)}
 @media (prefers-color-scheme:dark){.btn{background:#1F3A68}}
 footer{padding:40px 0 56px;border-top:1px solid var(--line);color:var(--ink3);font-size:14.5px}
 @media print{.top{display:none}section.s{break-inside:avoid-page}.phone{box-shadow:none}}
+
+/* video explicativo (motion graphics, vertical, para celular y WhatsApp) */
+.vid{display:flex;gap:22px;align-items:center;margin:0 0 26px;padding:16px;background:var(--paper);border-radius:var(--r);box-shadow:var(--shadow);max-width:720px}
+.vid video{width:min(46vw,260px);aspect-ratio:9/16;border-radius:14px;background:#0c1626;flex:none}
+.vid h2{margin:0 0 6px;font:800 20px/1.2 var(--f);color:var(--navy)}
+.vid p{margin:0 0 14px;color:var(--ink2);font-size:15.5px}
+@media (max-width:560px){.vid{flex-direction:column;align-items:stretch}.vid video{width:100%;max-width:340px;margin:0 auto}}

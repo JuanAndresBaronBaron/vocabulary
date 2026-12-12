@@ -30,7 +30,7 @@
    con módulos viejos; y un «?v=» que no es VERSION va a sameUrl, que sin red no encuentra las copias que carryLazy pasa
    por su nombre (IELTS Prep se rompería sin conexión tras cada actualización). El shell se guarda sin el «?v=»: es de
    una sola versión, la de su nombre. */
-const VERSION = 54;
+const VERSION = 55;
 const SHELL_CACHE = "vocab-shell-v" + VERSION;
 const MEDIA_CACHE = "vocab-media";
 const SHELL = [
@@ -219,6 +219,8 @@ self.addEventListener("fetch", e => {
   if(req.method !== "GET" || req.cache === "no-store") return;
   const url = new URL(req.url);
   if(url.origin !== location.origin) return;
+  /* los videos de las guías (video/*.mp4) van directo a la red: piden por trozos (Range) y una copia entera los rompería en iPhone */
+  if(/\.mp4$/i.test(url.pathname)) return;
   if(!migrating) e.waitUntil(migrateOld());
   const v = url.searchParams.get("v");
   e.respondWith(isMedia(url) ? mediaFirst(req, url, e)
