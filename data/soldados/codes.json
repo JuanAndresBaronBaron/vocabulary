@@ -1,0 +1,14 @@
+{
+ "v": 1,
+ "salt": "55afe92b653d86c548d0fa33f99c75c0",
+ "iter": 100000,
+ "codes": {
+  "d8d3e87984c789949423746e9e21727612ac54d5c794255e448c0b82dff4e62a": "Prueba del administrador",
+  "c968015a0c68db6c448a86b54243a9d37f000179bc37a2993e69eeea5fd0233c": "Prueba del administrador",
+  "9f06ae23def12f0f95212453d1bed78c7bc672337b7dc2949165ca829bb98d51": "Unidad piloto",
+  "0eccdb47027b09e1340a651b2805f2b1e3a51cd4f131a74e59d527a18eedd0f4": "Unidad piloto",
+  "abe52711a98149da16dfd3e703b31a960806608b3bc777bafa236dd407d34d2a": "Unidad piloto",
+  "cc9a8717668222bdf7637c7bc1af9e25e80df89abec48c37a99014f7994a66de": "Unidad piloto",
+  "bf94ff8d3233e7240bc140552919851a3d030d473e039d582e901e028142e5a3": "Unidad piloto"
+ }
+}

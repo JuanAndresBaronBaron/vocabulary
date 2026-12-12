@@ -32,6 +32,8 @@ const now = () => Date.now();          /* las pruebas pueden mover el reloj sust
      calls (las llamadas del zorro: interruptor, última que sonó, la perdida, cuándo sonó cada una y las pagadas hoy;
        js/calls.js; solo se escribe al sonar una o al tocar algo, nunca al arrancar)
      cuentos (los Cuentos del zorro leídos: finales vistos, veces y si ya pagó, y los pagados hoy; js/stories.js)
+     soldier (el modo Soldado de js/soldier.js: código de unidad, datos del soldado y sus exámenes de certificación;
+       al juntar dos aparatos no se pierde ningún examen) ·
      rv:stat (las últimas 50 respuestas del repaso comprobadas por la app, para alargar o acortar los intervalos de ese
        niño; index.html) · mig (los cambios de datos ya hechos al arrancar, {nac: 1}; index.html)
    Por idioma (<lang> = una clave de LANGS: english, français, dansk):
@@ -71,6 +73,7 @@ const EXACT = {
   calls: "o",
   cuentos: "o",
   "rv:stat": "o", mig: "o",
+  soldier: "o",
 };
 const PER_LANG = {"srs:": "o", "map:": "o", "voice:": "*", "album:seen:": "*", "album:done:": "*", "album:uniq:": "*", "album:orph:": "*",
   "army:": "*"};
@@ -219,7 +222,26 @@ function stamps(a, b){
   const n = Math.max(num(a.n) + db.filter(d => !sa.has(d)).length, num(b.n) + da.filter(d => !sb.has(d)).length, days.length);
   return Object.assign({}, a, {days, n});
 }
+/* el modo Soldado: los exámenes de los dos (por id; un examen nunca se pierde: es de un solo intento), el examen a medias
+   que haya y, para lo demás, lo de este aparato */
+function soldier(a, b){
+  const o = Object.assign({}, b, a), ea = isObj(a.ex) ? a.ex : {}, eb = isObj(b.ex) ? b.ex : {};
+  o.ex = {};
+  for(const L of new Set([...Object.keys(ea), ...Object.keys(eb)])){
+    const m = new Map();
+    [...(Array.isArray(eb[L]) ? eb[L] : []), ...(Array.isArray(ea[L]) ? ea[L] : [])].forEach(x => {
+      if(!isObj(x) || typeof x.id !== "string") return;
+      const y = m.get(x.id) || {};
+      m.set(x.id, Object.assign({}, y, x, {sent: y.sent || x.sent || 0}));
+    });
+    o.ex[L] = [...m.values()].sort((x, y) => (+x.at || 0) - (+y.at || 0));
+  }
+  const cur = isObj(a.cur) ? a.cur : isObj(b.cur) ? b.cur : null;
+  if(cur && !(o.ex[cur.lang] || []).some(x => x.id === cur.id)) o.cur = cur; else delete o.cur;
+  return o;
+}
 const GROW = [
+  [k => k === "soldier", soldier],
   [k => k.startsWith("map:"), byKey(more)],
   [k => k.startsWith("srs:"), byKey(srsPick)],
   [k => k === "act", byKey(more)],

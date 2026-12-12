@@ -105,6 +105,10 @@ const COMBATE = {gimnasio: "Lo que dice el profe en clase", muaythai: "Golpes, c
   kickboxing: "Golpes, patadas y defensa", lucha: "Derribos y control en el tapiz", jiujitsu: "Posiciones, llaves y palabras brasileñas"};
 const OWN = (o, t) => Object.prototype.hasOwnProperty.call(o, t[0]);
 const JERGA = t => OWN(JERGAS, t) || OWN(COMBATE, t);
+/* modo Soldado (js/soldier.js, soldierOn() de index.html): las jergas (Soldados, Programadores), los deportes de combate
+   y la sección de juegos de soldados solo existen con el código de unidad; sin él no salen (ni en oscuro ni con candado) */
+const VIP = () => { try{ return typeof soldierOn === "function" && !!soldierOn(); }catch(e){ return false; } };
+const tpOK = id => VIP() || !TOPICS.some(x => x[0] === id && JERGA(x));
 const W3000 = t => /^w\d+$/.test(t[0]);
 const START = (a, b) => b[3] - a[3];   /* los de empezar, primero (sort estable: el resto, en su orden) */
 const MIS_INFO = [MIS, "2B50", "Mis palabras", 1];
@@ -414,8 +418,8 @@ async function pool(src){
   }
   return window.vocabOffline ? vocabOffline.prefer(out) : out;   /* sin conexión, las de dibujo ya guardado (index.html) */
 }
-const topicId = () => { const t = store.get("games:topic", "animales"); return typeof t === "string" && (t === MIS || TOPICS.some(x => x[0] === t)) ? t : "animales"; };
-const isTopic = t => typeof t === "string" && (t === MIS || TOPICS.some(x => x[0] === t));
+const topicId = () => { const t = store.get("games:topic", "animales"); return typeof t === "string" && (t === MIS || TOPICS.some(x => x[0] === t)) && tpOK(t) ? t : "animales"; };
+const isTopic = t => typeof t === "string" && (t === MIS || TOPICS.some(x => x[0] === t)) && tpOK(t);
 /* #/juegos/<juego>?t=<tema> (los atajos de Hoy, js/shortcuts.js): juega con ese tema sin cambiar el elegido (games:topic) */
 const hashTopicOf = h => { try{ const t = new URLSearchParams(String(h || "").split("?")[1] || "").get("t"); return isTopic(t) ? t : null; }catch(e){ return null; } };
 const hashTopic = () => hashTopicOf(location.hash);
@@ -1036,9 +1040,11 @@ const SECS = [["palabras", "Juegos de palabras"], ["concursos", "Concursos"], ["
 const SEC_OF = {memoria: "palabras", lluvia: "palabras", globos: "palabras", letras: "palabras", lince: "palabras", pajarito: "palabras", topos: "palabras",
   impostor: "grupo", ordenar: "grupo", soldados: "soldados"};
 const secFor = id => { const s = isLink(id) ? "mas" : GAMES[id].sec || SEC_OF[id] || "palabras"; return SECS.some(x => x[0] === s) ? s : "palabras"; };
+/* ¿existe para quien juega? Los juegos de soldados, solo en modo Soldado */
+const avail = id => !!GAMES[id] && (VIP() || secFor(id) !== "soldados");
 function cardsHtml(best){
   return SECS.map(([sec, t]) => {
-    const ids = Object.keys(GAMES).filter(id => secFor(id) === sec);
+    const ids = Object.keys(GAMES).filter(id => secFor(id) === sec && avail(id));
     return ids.length ? `<section class="gm-grp" data-sec="${sec}" aria-labelledby="gm-sh-${sec}"><h2 class="gm-sh2" id="gm-sh-${sec}">${esc(t)}</h2>
       <div class="gm-row${sec === "mas" ? " gm-row-l" : ""}">${ids.map(id => cardHtml(id, best[id])).join("")}</div></section>` : "";
   }).join("");
@@ -1072,7 +1078,7 @@ function retoPick(){
   if(st.d === day && GAMES[st.g] && !isLink(st.g)) return {g: st.g, tp: isTopic(st.tp) ? st.tp : topicId(), done: true};
   const tp = topicId(), B = obj("games:best"), d0 = new Date(); d0.setHours(0, 0, 0, 0);
   const t0 = d0.getTime(), from = t0 - 3 * DAY_MS;
-  const all = Object.keys(GAMES).filter(id => !isLink(id) && shown(id, tp)).sort();
+  const all = Object.keys(GAMES).filter(id => !isLink(id) && avail(id) && shown(id, tp)).sort();
   const rest = all.filter(id => { const at = num(B[id] && B[id].at); return !(at >= from && at < t0); });
   const ids = rest.length ? rest : all;
   if(!ids.length) return null;
@@ -1186,8 +1192,8 @@ function openTopics(from){
     <div role="radiogroup" aria-labelledby="gm-tp-t">
       <section class="st-sec"><div class="st-g" id="gm-tp-mis">${misRow(MIS_LANG === lang ? MIS_N : null)}</div></section>
       <section class="st-sec" aria-labelledby="gm-tp-h1"><h3 class="st-h" id="gm-tp-h1">Temas</h3><div class="st-g">${TOPICS.filter(t => !W3000(t) && !JERGA(t)).sort(START).map(t => row(t)).join("")}</div></section>
-      <section class="st-sec" aria-labelledby="gm-tp-h3"><h3 class="st-h" id="gm-tp-h3">Jergas de oficios</h3><div class="st-g">${TOPICS.filter(t => OWN(JERGAS, t)).map(t => row(t, `<small>${esc(JERGAS[t[0]])}</small>`)).join("")}</div></section>
-      <section class="st-sec" aria-labelledby="gm-tp-h4"><h3 class="st-h" id="gm-tp-h4">Deportes de combate</h3><div class="st-g">${TOPICS.filter(t => OWN(COMBATE, t)).map(t => row(t, `<small>${esc(COMBATE[t[0]])}</small>`)).join("")}</div></section>
+      ${VIP() ? `<section class="st-sec" aria-labelledby="gm-tp-h3"><h3 class="st-h" id="gm-tp-h3">Jergas de oficios</h3><div class="st-g">${TOPICS.filter(t => OWN(JERGAS, t)).map(t => row(t, `<small>${esc(JERGAS[t[0]])}</small>`)).join("")}</div></section>
+      <section class="st-sec" aria-labelledby="gm-tp-h4"><h3 class="st-h" id="gm-tp-h4">Deportes de combate</h3><div class="st-g">${TOPICS.filter(t => OWN(COMBATE, t)).map(t => row(t, `<small>${esc(COMBATE[t[0]])}</small>`)).join("")}</div></section>` : ""}
       <section class="st-sec" aria-labelledby="gm-tp-h2"><h3 class="st-h" id="gm-tp-h2">Las 3000</h3><div class="st-g">${TOPICS.filter(W3000).sort(START).map(t => row(t)).join("")}</div></section>
     </div>`;
   sheetOpen(d, from);
@@ -1195,7 +1201,7 @@ function openTopics(from){
   return d;
 }
 function chooseTopic(id, d){
-  if(!(id === MIS || TOPICS.some(t => t[0] === id))) return false;
+  if(!(id === MIS || TOPICS.some(t => t[0] === id)) || !tpOK(id)) return false;
   if(id !== topicId()) store.set("games:topic", id);
   haptic("selection");
   d.querySelectorAll("[data-tp]").forEach(r => {
@@ -1252,6 +1258,7 @@ let PRESET = null;   /* {g: "globos", words: [...]} */
 async function play(g, withIntro){
   const my = NAV, app = $("#app"), G0 = GAMES[g];
   /* un enlace directo a un juego que no se activa con este tema: de vuelta al menú, con el aviso */
+  if(!avail(g)){ location.replace("#/juegos"); return; }   /* un juego de soldados sin el modo Soldado: como si no existiera */
   if(!shown(g, hashTopic() || topicId())){ offToast(g); location.replace("#/juegos"); return; }   /* ?t=militar (atajos de Hoy) vale */
   const mode = !withIntro ? "" : !introSeen(g) ? "full" : tappedNow(g) ? "" : "ready";
   /* el reto sigue solo en su juego (también con «Otra vez») y solo hoy */

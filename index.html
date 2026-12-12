@@ -16,6 +16,12 @@ document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: da
 (function(){var u=null;try{u=JSON.parse(localStorage.getItem("vocab:ui"))}catch(e){}
 if(!u||typeof u!=="object")return;var d=document.documentElement.dataset;
 if(u.glass==="off")d.glass="off";if(u.motion==="calm")d.motion="calm";if(u.contrast==="more")d.contrast="more";if(u.text==="large")d.text="large";})();
+/* el sitio de los soldados (soldados.<dominio>, o ?sitio=soldados para probarlo; ?sitio=todos lo quita en esta pestaña):
+   solo cambia la portada y los colores (html[data-site=soldados]); lo que se ve de soldados lo abre el código de unidad
+   (js/soldier.js) */
+(function(){var s=false;try{var q=new URLSearchParams(location.search).get("sitio");if(q)sessionStorage.setItem("vocab:site",q==="soldados"?"soldados":"todos");
+s=/^soldados\./i.test(location.hostname)?sessionStorage.getItem("vocab:site")!=="todos":sessionStorage.getItem("vocab:site")==="soldados";}catch(e){}
+if(s){document.documentElement.dataset.site="soldados";document.title="Vocabulario · Soldados";}})();
 </script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
@@ -115,6 +121,9 @@ html[data-text=large]{--k:1.18}
   :root{--label2:rgba(60,60,67,.92);--sep:rgba(60,60,67,.6);--fill:rgba(120,120,128,.26);--miss-ink:#545458}
   :root[data-theme=dark]{--label2:rgba(235,235,245,.85);--sep:rgba(235,235,245,.5);--miss-ink:#C7C7CC}}
 :root[data-contrast=more]{--label2:rgba(60,60,67,.92);--sep:rgba(60,60,67,.6);--fill:rgba(120,120,128,.26);--miss-ink:#545458}
+/* el sitio de los soldados (html[data-site=soldados]): la marca en verde azulado oscuro, sobrio */
+:root[data-site=soldados]{--brand-fill:#1D6B63;--brand-tint:#1D6B63;--brand-ink:#175A53;--brand-soft:rgba(29,107,99,.12)}
+:root[data-site=soldados][data-theme=dark]{--brand-fill:#1D6B63;--brand-tint:#4FB3A6;--brand-ink:#5CC2B4;--brand-soft:rgba(79,179,166,.18)}
 :root[data-contrast=more][data-theme=dark]{--label2:rgba(235,235,245,.85);--sep:rgba(235,235,245,.5);--miss-ink:#C7C7CC}
 /* en oscuro, los dibujos (hechos para fondo claro) van sobre una ficha gris claro con esquinas, como una pegatina */
 [data-theme=dark] .img img{background:#F2F2F7;border-radius:var(--r-md);padding:6px}
@@ -986,7 +995,14 @@ function saveFail(k, e){
   if(k && !was) console.warn("[guardar] no se pudo guardar", k, e && e.name);
   try{ if(!!was !== !!SAVE_FAIL || (SAVE_FAIL && was.k !== k)) bus.emit("save-fail", SAVE_FAIL); }catch(err){}
 }
-let lang = store.get("lang","english"); if(!LANGS[lang]) lang="english";
+/* modo Soldado (js/soldier.js): "soldier" en la partida = {c: código de unidad, u: unidad, at, off?, p: datos, ex: exámenes};
+   con él se ven el danés, las jergas, los deportes de combate y los juegos de soldados. js/soldier.js comprueba el código
+   contra data/soldados/codes.json y lo apaga si ya no vale. window.__vocabSoldier = true lo enciende (solo las pruebas). */
+function soldierOn(){ if(window.__vocabSoldier === true) return true; if(window.__vocabSoldier === false) return false;
+  const s = store.get("soldier", null); return !!(s && typeof s === "object" && typeof s.c === "string" && s.c && !s.off); }
+/* ¿se puede elegir este idioma? (el danés, solo en modo Soldado) */
+const langOK = k => !!LANGS[k] && (k !== "dansk" || soldierOn());
+let lang = store.get("lang","english"); if(!langOK(lang)) lang="english";
 let rate = store.get("rate",0.9);
 let INDEX = null; const CACHE = {};
 const $ = s => document.querySelector(s);
@@ -2069,7 +2085,7 @@ let rv = null;
 /* «Descargar todo»: la app va a la caché del shell actual (la de sw.js) y los documentos, la gramática, los dibujos y los
    audios del idioma actual a vocab-media, que se conserva entre versiones. 6 descargas a la vez, con progreso y Cancelar.
    Pide con cache:"no-store" para que sw.js no lo guarde otra vez por su cuenta. */
-const OFF_SHELL = "vocab-shell-v41", OFF_MEDIA = "vocab-media";   /* los mismos nombres que sw.js */
+const OFF_SHELL = "vocab-shell-v42", OFF_MEDIA = "vocab-media";   /* los mismos nombres que sw.js */
 const OFF_APP = ["index.html", "privacy.html", "manifest.webmanifest", "data/index.json", "data/map.json", "data/game.json",
   "data/sprites.json", "js/motion.js", "js/gestures.js", "js/lesson.js", "js/learn.js", "js/sfx.js", "js/farm.js", "js/games.js", "js/lince.js", "data/lince.json", "js/party.js", "data/party.json", "img/games/impostor.png", "img/games/ordenar.png", "js/buddy.js", "js/album.js", "js/rewards.js",
   "js/save.js", "js/sync.js", "js/gate.js", "js/settings.js", "js/review.js", "js/shop.js", "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
@@ -2103,6 +2119,7 @@ const OFF_APP = ["index.html", "privacy.html", "manifest.webmanifest", "data/ind
   "js/tech-boot.js",
   "js/flyer.js", "img/games/pajarito.png", "js/topos.js", "img/games/topos.png", "js/cuartel.js", "js/wordplay.js", "js/quiz.js", "js/grammargames.js", "img/games/cuartel.png", "img/games/adivina.png", "img/games/sopa.png", "img/games/crucigrama.png", "img/games/concurso.png", "img/games/verdadero.png", "img/games/cajas.png", "img/games/flechas.png", "img/games/ordenafrase.png", "img/games/completa.png", "img/games/detective.png",
   "js/ielts-boot.js",
+  "js/soldier.js", "data/soldados/config.json", "data/soldados/codes.json", "verificar.html",
   "img/games/memoria.png", "img/games/lluvia.png", "img/games/globos.png", "img/games/letras.png", "img/games/lince.png",
   "img/pj/zorro.png", "img/pj/loro.png"];
 /* OFF_APP = SHELL de sw.js. Lo de LAZY (sw.js) que es del niño, los fondos de Pajarito volador, va en los dibujos */
@@ -2635,6 +2652,7 @@ function rootOf(h){
   if(a === "leccion") return lessonLv(b) ? "mapa/" + lessonLv(b) : "mapa";
   if((a === "juegos" || a === "album") && b) return a;
   if(a === "temporada") return "";   /* la temporada (js/season.js) es una pantalla de Hoy */
+  if(a === "soldado") return b ? "soldado" : "";   /* la Zona Soldado (js/soldier.js) es una pantalla de Hoy */
   if(a === "buzon" || a === "carta") return "juegos";   /* el Buzón y sus cartas (js/mailbox.js) se abren desde Juegos */
   if(a === "frases") return "juegos";   /* Frases mágicas y la frase de la cena (js/phrases.js) son de Juegos */
   if(a === "loro") return /[?&]t=/.test(location.hash) ? "juegos" : "granja";   /* el loro eco y su cápsula (js/parrot.js) se abren desde la granja; con ?t=<tema>, desde Juegos */
@@ -2727,7 +2745,7 @@ function paintSegBadges(){
 /* la cápsula de volver de la barra de arriba (#dv-back): adónde y con qué nombre */
 const backOf = h => window.vocabTech && typeof vocabTech.isSec === "function" && vocabTech.isSec(h) ? vocabTech.backOf(h)   /* Tech Prep: ‹ Path, ‹ My cases, ‹ My stories */
   : secOf(h) === "doc" ? {h: "#/palabras", t: "Palabras"} : /^album\/./.test(h) ? {h: "#/album", t: "Álbum"}
-  : secOf(h) === "temporada" ? {h: "#/", t: "Hoy"} : secOf(h) === "loro" ? (/[?&]t=/.test(location.hash) ? {h: "#/juegos", t: "Juegos"} : {h: "#/granja", t: "Granja"})
+  : secOf(h) === "temporada" ? {h: "#/", t: "Hoy"} : h === "soldado" ? {h: "#/", t: "Hoy"} : secOf(h) === "soldado" ? {h: "#/soldado", t: "Zona Soldado"} : secOf(h) === "loro" ? (/[?&]t=/.test(location.hash) ? {h: "#/juegos", t: "Juegos"} : {h: "#/granja", t: "Granja"})
   : secOf(h) === "frases" ? (window.vocabPhrases ? vocabPhrases.back() : {h: "#/juegos", t: "Juegos"})   /* a Hoy si se entró desde Hoy */
   : secOf(h) === "carta" || h === "buzon/responder" ? {h: "#/buzon", t: "Buzón"} : secOf(h) === "buzon" ? {h: "#/juegos", t: "Juegos"}
   : secOf(h) === "cuentos" || secOf(h) === "llamadas" ? {h: "#/juegos", t: "Juegos"} : null;
@@ -2971,7 +2989,7 @@ function renderLangs(){
   b.innerHTML = tp ? `<span class="flag tp-flag">${ico("briefcase", "fill", 18)}</span>` : `<span class="flag">${FLAGS[lang] || ""}</span>`;
   b.setAttribute("aria-label", tp ? "Tech Prep. Switch section" : `Idioma: ${LANGS[lang].name}. Cambiar idioma`); b.title = tp ? "Tech Prep" : `Idioma: ${LANGS[lang].name}`;
   m.setAttribute("aria-label", tp ? "Switch section" : "Idioma que aprendes");
-  m.innerHTML = Object.keys(LANGS).map(k => `<button type="button" class="lm-i" role="menuitemradio" data-lang="${esc(k)}" aria-checked="${!tp && k === lang}" tabindex="-1">
+  m.innerHTML = Object.keys(LANGS).filter(langOK).map(k => `<button type="button" class="lm-i" role="menuitemradio" data-lang="${esc(k)}" aria-checked="${!tp && k === lang}" tabindex="-1">
     <span class="flag">${FLAGS[k] || ""}</span><span class="lm-t">${esc(tp ? EN[k] || k : (LANG_ES[k] || [k])[0])}<small lang="${esc(LANGS[k].code)}">${esc(tp && k === "english" ? "" : (LANG_ES[k] || [, ""])[1])}</small></span>${ico("check", "bold", 22, "lm-chk")}</button>`).join("")
     + (window.vocabTech && typeof vocabTech.menuItem === "function" ? vocabTech.menuItem() : "")   /* «Tech Prep», si está encendido (js/tech-boot.js) */
     + (window.vocabIelts && typeof vocabIelts.menuItem === "function" ? vocabIelts.menuItem() : "");   /* «IELTS Prep», si está encendido (js/ielts-boot.js) */
@@ -2990,7 +3008,7 @@ function langMenu(open, now){
   const cur = m.querySelector('[aria-checked="true"]') || m.querySelector(".lm-i"); if(cur) cur.focus({preventScroll: true});
 }
 function setLang(k){
-  if(!LANGS[k] || k === lang) return;
+  if(!langOK(k) || k === lang) return;
   lang = k; store.set("lang", lang); loadClips(lang); renderLangs(); updBadge();
   bus.emit("lang", {lang});
   route();
@@ -3149,7 +3167,7 @@ async function homeSlots(){
      fila se van la semana de .hm-week y los dibujos de la tarjeta, que antes se achican; luego la frase de la cena, la
      temporada y la carta con candado, y las demás). Una fila que no cabe no gasta su vez: se llama a su .skip(), si la
      tiene (así puede volver a salir en esta visita). */
-  const PRI = {mail: 7, granja: 6, call: 5, season: 4, "mail-lock": 2, phrase: 1}, pri = i => PRI[(HOME_SLOTS[i] || {}).id] || 0;
+  const PRI = {mail: 7, granja: 6, call: 5, season: 4, soldado: 3, "mail-lock": 2, phrase: 1}, pri = i => PRI[(HOME_SLOTS[i] || {}).id] || 0;
   const ord = vals.map((v, i) => i).sort((a, b) => pri(b) - pri(a) || a - b);
   ord.forEach(i => {
     const f = HOME_SLOTS[i], el = out.length < max ? slotEl(vals[i], f) : null;
@@ -3759,47 +3777,48 @@ renderTabbar(); wireNav(); renderLangs(); wireLangs(); watchBar();
 document.addEventListener("DOMContentLoaded", () => { renderLangs(); updBadge(); paintCoins(); calmMaybe(); bus.emit("boot"); route(); });
 </script>
 <!-- ?v= es la VERSION de sw.js (se sube con ella): así una versión nueva no sale con módulos viejos de la caché HTTP -->
-<script src="js/motion.js?v=41"></script>
-<script src="js/gestures.js?v=41"></script>
-<script src="js/keys.js?v=41"></script>
-<script src="js/ctxmenu.js?v=41"></script>
-<script src="js/lesson.js?v=41"></script>
-<script src="js/learn.js?v=41"></script>
-<script src="js/sfx.js?v=41"></script>
-<script src="js/shop.js?v=41"></script>
-<script src="js/farm.js?v=41"></script>
-<script src="js/games.js?v=41"></script>
-<script src="js/lince.js?v=41"></script>
-<script src="js/party.js?v=41"></script>
-<script src="js/buddy.js?v=41"></script>
-<script src="js/album.js?v=41"></script>
-<script src="js/rewards.js?v=41"></script>
-<script src="js/army.js?v=41"></script>
-<script src="js/flyer.js?v=41"></script>
-<script src="js/topos.js?v=41"></script>
-<script src="js/cuartel.js?v=41"></script>
-<script src="js/wordplay.js?v=41"></script>
-<script src="js/quiz.js?v=41"></script>
-<script src="js/grammargames.js?v=41"></script>
-<script src="js/save.js?v=41"></script>
-<script src="js/sync.js?v=41"></script>
-<script src="js/gate.js?v=41"></script>
-<script src="js/settings.js?v=41"></script>
-<script src="js/review.js?v=41"></script>
-<script src="js/season.js?v=41"></script>
-<script src="js/shortcuts.js?v=41"></script>
-<script src="js/mailbox.js?v=41"></script>
-<script src="js/phrases.js?v=41"></script>
-<script src="js/parrot.js?v=41"></script>
-<script src="js/calls.js?v=41"></script>
-<script src="js/stories.js?v=41"></script>
-<script src="js/chant.js?v=41"></script>
-<script src="js/simon.js?v=41"></script>
-<script src="js/oido.js?v=41"></script>
-<script src="js/hunter-boot.js?v=41"></script>
-<script src="js/ielts-boot.js?v=41"></script>
-<script src="js/tech-boot.js?v=41"></script>
-<script src="js/welcome.js?v=41"></script>
-<script src="js/navmotion.js?v=41"></script>
+<script src="js/motion.js?v=42"></script>
+<script src="js/gestures.js?v=42"></script>
+<script src="js/keys.js?v=42"></script>
+<script src="js/ctxmenu.js?v=42"></script>
+<script src="js/lesson.js?v=42"></script>
+<script src="js/learn.js?v=42"></script>
+<script src="js/sfx.js?v=42"></script>
+<script src="js/shop.js?v=42"></script>
+<script src="js/farm.js?v=42"></script>
+<script src="js/games.js?v=42"></script>
+<script src="js/lince.js?v=42"></script>
+<script src="js/party.js?v=42"></script>
+<script src="js/buddy.js?v=42"></script>
+<script src="js/album.js?v=42"></script>
+<script src="js/rewards.js?v=42"></script>
+<script src="js/army.js?v=42"></script>
+<script src="js/flyer.js?v=42"></script>
+<script src="js/topos.js?v=42"></script>
+<script src="js/cuartel.js?v=42"></script>
+<script src="js/wordplay.js?v=42"></script>
+<script src="js/quiz.js?v=42"></script>
+<script src="js/grammargames.js?v=42"></script>
+<script src="js/save.js?v=42"></script>
+<script src="js/sync.js?v=42"></script>
+<script src="js/gate.js?v=42"></script>
+<script src="js/settings.js?v=42"></script>
+<script src="js/review.js?v=42"></script>
+<script src="js/season.js?v=42"></script>
+<script src="js/shortcuts.js?v=42"></script>
+<script src="js/mailbox.js?v=42"></script>
+<script src="js/phrases.js?v=42"></script>
+<script src="js/parrot.js?v=42"></script>
+<script src="js/calls.js?v=42"></script>
+<script src="js/stories.js?v=42"></script>
+<script src="js/chant.js?v=42"></script>
+<script src="js/simon.js?v=42"></script>
+<script src="js/oido.js?v=42"></script>
+<script src="js/hunter-boot.js?v=42"></script>
+<script src="js/ielts-boot.js?v=42"></script>
+<script src="js/tech-boot.js?v=42"></script>
+<script src="js/soldier.js?v=42"></script>
+<script src="js/welcome.js?v=42"></script>
+<script src="js/navmotion.js?v=42"></script>
 </body>
 </html>

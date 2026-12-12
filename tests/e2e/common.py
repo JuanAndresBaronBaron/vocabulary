@@ -249,9 +249,10 @@ def _attach(page, base):
 
 
 def new_context(kind="phone", color_scheme="light", reduced_motion="no-preference", now=FIXED_NOW, root=None,
-                host="127.0.0.1", sw=False, block_external=True, server=None, **kw):
+                host="127.0.0.1", sw=False, block_external=True, server=None, soldier=True, **kw):
     """Contexto de navegador para 'phone' (390×844 táctil, ×2) o 'desk' (1280×800).
     color_scheme: 'light' | 'dark' · reduced_motion: 'reduce' | 'no-preference' · now: datetime, ms o None (hora real)
+    soldier: True (por defecto) enciende el modo Soldado, False lo apaga y None lo deja a la partida.
     sw: False bloquea el service worker (más estable); True lo deja (sirve en localhost: host="localhost").
     server: un Server propio (p. ej. para pararlo y probar sin conexión: context.set_offline no corta las peticiones
     del service worker); por defecto, el compartido de serve(root, host).
@@ -270,6 +271,10 @@ def new_context(kind="phone", color_scheme="light", reduced_motion="no-preferenc
         ms = now if isinstance(now, (int, float)) else int(now.timestamp() * 1000)
         ctx.clock.install(time=ms / 1000.0)
     ctx.add_init_script(_HOOK)
+    # el modo Soldado (js/soldier.js): encendido en las pruebas de siempre (danés, jergas y juegos de soldados), salvo
+    # soldier=False (lo que ve quien no tiene código) o soldier=None (lo decide la partida, como en un aparato de verdad)
+    if soldier is not None:
+        ctx.add_init_script("window.__vocabSoldier = %s;" % ("true" if soldier else "false"))
     if block_external:
         def _route(route):
             if route.request.url.startswith(srv.url) or route.request.url.startswith(("data:", "blob:")):

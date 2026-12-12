@@ -1,0 +1,10 @@
+{
+ "v": 1,
+ "sheetUrl": "",
+ "minLessons": 10,
+ "moreLessons": 5,
+ "days": 30,
+ "perLevel": 6,
+ "passPerLevel": 4,
+ "minutes": 30
+}

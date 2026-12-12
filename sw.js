@@ -30,7 +30,7 @@
    con módulos viejos; y un «?v=» que no es VERSION va a sameUrl, que sin red no encuentra las copias que carryLazy pasa
    por su nombre (IELTS Prep se rompería sin conexión tras cada actualización). El shell se guarda sin el «?v=»: es de
    una sola versión, la de su nombre. */
-const VERSION = 41;
+const VERSION = 42;
 const SHELL_CACHE = "vocab-shell-v" + VERSION;
 const MEDIA_CACHE = "vocab-media";
 const SHELL = [
@@ -70,12 +70,14 @@ const SHELL = [
   "js/tech-boot.js",
   "js/flyer.js", "img/games/pajarito.png", "js/topos.js", "img/games/topos.png", "js/cuartel.js", "js/wordplay.js", "js/quiz.js", "js/grammargames.js", "img/games/cuartel.png", "img/games/adivina.png", "img/games/sopa.png", "img/games/crucigrama.png", "img/games/concurso.png", "img/games/verdadero.png", "img/games/cajas.png", "img/games/flechas.png", "img/games/ordenafrase.png", "img/games/completa.png", "img/games/detective.png",
   "js/ielts-boot.js",
+  "js/soldier.js", "data/soldados/config.json", "data/soldados/codes.json", "verificar.html",
   "img/games/memoria.png", "img/games/lluvia.png", "img/games/globos.png", "img/games/letras.png", "img/games/lince.png",
   "img/pj/zorro.png", "img/pj/loro.png",
 ];
 const LAZY = [
   "img/games/vuelo-en.jpg", "img/games/vuelo-fr.jpg", "img/games/vuelo-da.jpg",
   "js/tech.js", "js/tech-lesson.js", "js/tech-pages.js",
+  "js/vendor/qrcode.js", "data/soldados/bank-en.json", "data/soldados/bank-fr.json", "data/soldados/bank-da.json",
   "ielts.html", "ielts.css", "js/ielts.js", "js/ielts-viz.js", "js/ielts-player.js", "js/ielts-study.js", "data/ielts/index.json",
 ];
 const REQUIRED = ["index.html"];                            /* sin esto la versión nueva no se instala */
