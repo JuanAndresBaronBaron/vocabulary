@@ -211,45 +211,129 @@ function verifyUrl(L, e){
   u.hash = "";
   return u.href;
 }
+/* las letras del diploma (fonts/, OFL): Cinzel para los títulos y EB Garamond para el texto; se cargan solo al hacer
+   un certificado. Sin ellas (sin red) se usa la serif del sistema */
+let certFontsP = null;
+function certFonts(){
+  if(!certFontsP) certFontsP = Promise.all([["Cinzel", "cinzel-latin-600-normal", {weight: "600"}],
+    ["EB Garamond", "eb-garamond-latin-500-normal", {weight: "500"}], ["EB Garamond", "eb-garamond-latin-600-normal", {weight: "600"}],
+    ["EB Garamond", "eb-garamond-latin-500-italic", {weight: "500", style: "italic"}]].map(([fam, f, d]) => {
+      try{ const ff = new FontFace(fam, `url(fonts/${f}.woff2)`, d); return ff.load().then(x => { D.fonts.add(x); }).catch(() => {}); }catch(e){ return null; }
+    }));
+  return certFontsP;
+}
+/* el diploma: papel marfil, marco doble con una cenefa de líneas finas (tipo guilloché), sello circular con el nivel,
+   dos líneas de firma, la escalera de niveles y el QR con su código. Sin escudos ni nombres de instituciones reales */
 async function drawCert(L, e){
   const qrcode = await qrLib();
   const qr = qrcode(0, "M"); qr.addData(verifyUrl(L, e)); qr.make();
-  try{ if(D.fonts && D.fonts.ready) await D.fonts.ready; }catch(err){}
+  await certFonts();
   const Wd = 2200, Ht = 1700, cv = D.createElement("canvas"); cv.width = Wd; cv.height = Ht;
-  const x = cv.getContext("2d"), w = isObj(e.who) ? e.who : prof();
-  const NAVY = "#14284B", TEAL = "#1D6B63", GRAY = "#4A4F57";
-  const F = (wt, z) => `${wt} ${z}px "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
-  const center = (t, y, f, col) => { x.font = f; x.fillStyle = col; x.textAlign = "center"; x.textBaseline = "alphabetic"; x.fillText(t, Wd / 2, y, Wd - 360); };
-  x.fillStyle = "#FFFFFF"; x.fillRect(0, 0, Wd, Ht);
-  x.strokeStyle = NAVY; x.lineWidth = 14; x.strokeRect(60, 60, Wd - 120, Ht - 120);
-  x.strokeStyle = TEAL; x.lineWidth = 4; x.strokeRect(96, 96, Wd - 192, Ht - 192);
-  x.fillStyle = NAVY; x.fillRect(96, 96, Wd - 192, 22);
-  center("VOCABULARIO · PROGRAMA DE IDIOMAS PARA SOLDADOS", 250, F(800, 44), TEAL);
-  center("Certificado de nivel de idioma", 370, F(800, 96), NAVY);
-  center("Se certifica que", 490, F(600, 46), GRAY);
-  center(String(w.nombre || "").trim().toUpperCase() || "—", 600, F(800, 84), NAVY);
-  center(`C.C. ${String(w.cedula || "").replace(/\B(?=(\d{3})+(?!\d))/g, ".")}  ·  ${w.grado || ""}${w.u ? "  ·  " + w.u : ""}`, 680, F(600, 42), GRAY);
-  center(e.lv ? `obtuvo el nivel ${e.lv} (${LV_ES[e.lv]}) en ${langName(L).toLowerCase()}` : `presentó el examen de ${langName(L).toLowerCase()} sin alcanzar el nivel A1`, 810, F(800, 62), TEAL);
-  center("según el Marco Común Europeo de Referencia para las lenguas (MCER)", 880, F(600, 40), GRAY);
-  center(`Examen presentado el ${dateEs(e.at)}, con ${e.ok} de ${e.tot} respuestas correctas.`, 960, F(600, 40), GRAY);
-  /* los niveles, como una escalera */
-  const bw = 200, gap = 24, x0 = Wd / 2 - (LV.length * bw + (LV.length - 1) * gap) / 2, y0 = 1040;
-  LV.forEach((lv, i) => {
-    const [ok, tot] = e.det[lv] || [0, 0], got = e.lv && LV.indexOf(lv) <= LV.indexOf(e.lv), bx = x0 + i * (bw + gap);
-    x.fillStyle = got ? TEAL : "#E6E8EB"; x.fillRect(bx, y0, bw, 110);
-    x.fillStyle = got ? "#FFFFFF" : GRAY; x.textAlign = "center";
-    x.font = F(800, 50); x.fillText(lv, bx + bw / 2, y0 + 58);
-    x.font = F(600, 30); x.fillText(`${ok}/${tot}`, bx + bw / 2, y0 + 96);
+  const x = cv.getContext("2d"), w = isObj(e.who) ? e.who : prof(), cx = Wd / 2;
+  const NAVY = "#14284B", TEAL = "#1D6B63", INK = "#2B2F36", GRAY = "#5B6068", PAPER = "#FBF8F1", RULE = "rgba(20,40,75,.35)";
+  const CAPS = z => `600 ${z}px "Cinzel", "Trajan Pro", Georgia, "Times New Roman", serif`;
+  const SERIF = (z, wt = 500) => `${wt} ${z}px "EB Garamond", Garamond, Georgia, "Times New Roman", serif`;
+  const ITAL = z => `italic 500 ${z}px "EB Garamond", Garamond, Georgia, "Times New Roman", serif`;
+  const text = (t, px, py, f, col, al = "center", track = 0, maxW = Wd - 520) => {
+    x.font = f; x.fillStyle = col; x.textAlign = al; x.textBaseline = "alphabetic";
+    try{ x.letterSpacing = track + "px"; }catch(err){}
+    x.fillText(t, px, py, maxW);
+    try{ x.letterSpacing = "0px"; }catch(err){}
+  };
+  const line = (x0, y0, x1, y1, col, lw) => { x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke(); };
+  /* papel */
+  x.fillStyle = PAPER; x.fillRect(0, 0, Wd, Ht);
+  const g = x.createRadialGradient(cx, Ht / 2, 200, cx, Ht / 2, 1300); g.addColorStop(0, "rgba(255,255,255,.6)"); g.addColorStop(1, "rgba(120,100,60,.035)");
+  x.fillStyle = g; x.fillRect(0, 0, Wd, Ht);
+  /* marco: línea gruesa, cenefa de ondas entrelazadas y línea fina */
+  const M = 70, B = 64;
+  x.strokeStyle = NAVY; x.lineWidth = 10; x.strokeRect(M, M, Wd - 2 * M, Ht - 2 * M);
+  x.lineWidth = 2; x.strokeRect(M + 18, M + 18, Wd - 2 * M - 36, Ht - 2 * M - 36);
+  x.strokeRect(M + 18 + B, M + 18 + B, Wd - 2 * (M + 18 + B), Ht - 2 * (M + 18 + B));
+  const wave = (x0, y0, x1, y1) => {   /* ondas finas a lo largo de un lado de la cenefa */
+    const horiz = y0 === y1, len = horiz ? x1 - x0 : y1 - y0, mid = B / 2, amp = B / 2 - 10;
+    x.lineWidth = 1.4;
+    for(let k = 0; k < 4; k++){
+      x.strokeStyle = k % 2 ? "rgba(29,107,99,.55)" : "rgba(20,40,75,.55)";
+      x.beginPath();
+      for(let s = 0; s <= len; s += 4){
+        const o = Math.sin(s / 22 + k * Math.PI / 2) * amp * (k < 2 ? 1 : .55);
+        const px = horiz ? x0 + s : x0 + mid + o, py = horiz ? y0 + mid + o : y0 + s;
+        if(s) x.lineTo(px, py); else x.moveTo(px, py);
+      }
+      x.stroke();
+    }
+  };
+  const i0 = M + 18, i1 = Wd - M - 18 - B, j1 = Ht - M - 18 - B;
+  wave(i0 + B, i0, Wd - i0 - B, i0); wave(i0 + B, j1, Wd - i0 - B, j1);
+  wave(i0, i0 + B, i0, Ht - i0 - B); wave(i1, i0 + B, i1, Ht - i0 - B);
+  /* esquinas: un rombo con un círculo */
+  [[i0, i0], [i1, i0], [i0, j1], [i1, j1]].forEach(([qx, qy]) => {
+    const c0 = qx + B / 2, c1 = qy + B / 2;
+    x.fillStyle = PAPER; x.fillRect(qx + 2, qy + 2, B - 4, B - 4);
+    x.strokeStyle = NAVY; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(c0, c1 - 24); x.lineTo(c0 + 24, c1); x.lineTo(c0, c1 + 24); x.lineTo(c0 - 24, c1); x.closePath(); x.stroke();
+    x.beginPath(); x.arc(c0, c1, 9, 0, Math.PI * 2); x.fillStyle = TEAL; x.fill();
   });
-  /* el QR y el código, abajo a la derecha; a la izquierda, cómo se verifica */
-  const n = qr.getModuleCount(), qs = 300, cell = qs / (n + 8), qx = Wd - 160 - qs, qy = Ht - 160 - qs;
-  x.fillStyle = "#FFFFFF"; x.fillRect(qx, qy, qs, qs); x.fillStyle = "#000000";
-  for(let r = 0; r < n; r++) for(let c2 = 0; c2 < n; c2++) if(qr.isDark(r, c2)) x.fillRect(Math.floor(qx + (c2 + 4) * cell), Math.floor(qy + (r + 4) * cell), Math.ceil(cell), Math.ceil(cell));
-  x.textAlign = "left"; x.fillStyle = NAVY; x.font = F(800, 40); x.fillText(`Código de verificación: ${e.id}`, 160, Ht - 330);
-  x.fillStyle = GRAY; x.font = F(600, 32);
-  ["Escanee el código QR para comprobar este certificado en el registro del Ejército.",
-   "Sin esa comprobación, este documento no tiene validez.",
-   `Intento n.º ${e.n || 1} · un solo intento cada mes por idioma.`].forEach((t, i) => x.fillText(t, 160, Ht - 270 + i * 48, qx - 220));
+  /* sello de arriba: dos círculos, texto alrededor y una V en el centro */
+  const seal = (sx, sy, r, inner, ringText, big) => {
+    x.save();
+    x.strokeStyle = NAVY; x.lineWidth = 3; x.beginPath(); x.arc(sx, sy, r, 0, Math.PI * 2); x.stroke();
+    x.lineWidth = 1.5; x.beginPath(); x.arc(sx, sy, r - 10, 0, Math.PI * 2); x.stroke();
+    x.beginPath(); x.arc(sx, sy, inner, 0, Math.PI * 2); x.stroke();
+    for(let k = 0; k < 72; k++){ const a = k / 72 * Math.PI * 2; line(sx + Math.cos(a) * (inner - 8), sy + Math.sin(a) * (inner - 8), sx + Math.cos(a) * (inner - 2), sy + Math.sin(a) * (inner - 2), RULE, 1.2); }
+    x.font = CAPS(Math.round((r - inner) * .42)); x.fillStyle = NAVY; x.textAlign = "center"; x.textBaseline = "middle";
+    const chars = [...ringText], step = Math.PI * 2 / chars.length, rr = (r + inner) / 2 - 2;
+    chars.forEach((ch, k) => { const a = -Math.PI / 2 + k * step; x.save(); x.translate(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr); x.rotate(a + Math.PI / 2); x.fillText(ch, 0, 0); x.restore(); });
+    x.font = big.f; x.fillStyle = big.col; x.fillText(big.t, sx, sy + 4);
+    x.restore();
+  };
+  seal(cx, 262, 108, 60, "· PROGRAMA DE IDIOMAS · VOCABULARIO ", {t: "V", f: CAPS(64), col: NAVY});
+  /* encabezado */
+  text("PROGRAMA DE IDIOMAS PARA SOLDADOS", cx, 438, CAPS(32), TEAL, "center", 8);
+  line(cx - 420, 464, cx - 30, 464, RULE, 2); line(cx + 30, 464, cx + 420, 464, RULE, 2);
+  x.fillStyle = NAVY; x.beginPath(); x.moveTo(cx, 455); x.lineTo(cx + 9, 464); x.lineTo(cx, 473); x.lineTo(cx - 9, 464); x.closePath(); x.fill();
+  text("Certificado de Nivel de Idioma", cx, 560, CAPS(82), NAVY, "center", 2);
+  text("Por cuanto ha demostrado su dominio de la lengua en examen supervisado, se otorga el presente a", cx, 636, ITAL(38), GRAY);
+  const name = String(w.nombre || "").trim() || "—";
+  text(name, cx, 744, SERIF(name.length > 34 ? 82 : 96, 600), INK);
+  line(cx - 620, 776, cx + 620, 776, RULE, 2);
+  text(`C.C. ${String(w.cedula || "").replace(/\B(?=(\d{3})+(?!\d))/g, ".")}   ·   ${w.grado || ""}${w.u ? "   ·   " + w.u : ""}`, cx, 828, SERIF(34), GRAY);
+  text(e.lv ? `quien obtuvo el nivel ${e.lv}, ${LV_ES[e.lv].toLowerCase()}, en ${langName(L).toLowerCase()}` : `quien presentó el examen de ${langName(L).toLowerCase()} sin alcanzar el nivel A1`, cx, 912, ITAL(54), TEAL);
+  text("conforme al Marco Común Europeo de Referencia para las lenguas (MCER)", cx, 968, SERIF(34), GRAY);
+  text(`${e.ok} de ${e.tot} respuestas correctas  ·  ${dateEs(e.at)}`, cx, 1014, SERIF(32), GRAY);
+  /* escalera de niveles, fina */
+  const bw = 120, gap = 14, x0 = cx - (LV.length * bw + (LV.length - 1) * gap) / 2, y0 = 1048;
+  LV.forEach((lv, k) => {
+    const got = e.lv && LV.indexOf(lv) <= LV.indexOf(e.lv), bx = x0 + k * (bw + gap);
+    x.strokeStyle = got ? NAVY : RULE; x.lineWidth = 2; x.strokeRect(bx, y0, bw, 52);
+    if(got){ x.fillStyle = NAVY; x.fillRect(bx + 5, y0 + 5, bw - 10, 42); }
+    text(lv, bx + bw / 2, y0 + 37, CAPS(27), got ? "#FFFFFF" : GRAY, "center", 2, bw);
+  });
+  /* firmas, con el sello del nivel en medio */
+  const sy = 1262;
+  [[620, "Dirección Académica", "Programa de idiomas · Vocabulario"], [Wd - 620, "Supervisor del examen", w.u || "Unidad"]].forEach(([sx, t1, t2]) => {
+    line(sx - 250, sy, sx + 250, sy, INK, 2);
+    text(t1, sx, sy + 42, CAPS(26), NAVY, "center", 3, 520);
+    text(t2, sx, sy + 78, ITAL(28), GRAY, "center", 0, 520);
+  });
+  text("Registro académico", 620, sy - 20, ITAL(44), "rgba(20,40,75,.6)", "center");
+  x.save(); x.globalAlpha = .92;
+  seal(cx, 1240, 112, 66, e.lv ? `· NIVEL ${e.lv} · MCER · ${langName(L).toUpperCase()} ` : "· SIN NIVEL · MCER ", {t: e.lv || "—", f: CAPS(58), col: TEAL});
+  x.restore();
+  /* pie: el QR con su código a la izquierda; la expedición a la derecha */
+  const inL = M + 18 + B + 36, inR = Wd - M - 18 - B - 36, inB = Ht - M - 18 - B - 30;
+  line(inL, 1384, inR, 1384, RULE, 1.5);
+  const n = qr.getModuleCount(), qs = 150, cell = qs / (n + 4), qx = inL, qy = inB - qs;
+  x.fillStyle = "#FFFFFF"; x.fillRect(qx, qy, qs, qs); x.fillStyle = "#0B1426";
+  for(let r = 0; r < n; r++) for(let c2 = 0; c2 < n; c2++) if(qr.isDark(r, c2)) x.fillRect(Math.floor(qx + (c2 + 2) * cell), Math.floor(qy + (r + 2) * cell), Math.ceil(cell), Math.ceil(cell));
+  const tx = qx + qs + 28;
+  text("Verificación", tx, qy + 36, CAPS(24), NAVY, "left", 3, 600);
+  text(e.id, tx, qy + 80, SERIF(34, 600), INK, "left", 2, 600);
+  text("Escanee el código para comprobarlo en el registro.", tx, qy + 118, ITAL(27), GRAY, "left", 0, 700);
+  text(`Intento n.º ${e.n || 1}`, tx, qy + 148, ITAL(27), GRAY, "left", 0, 600);
+  text(`Expedido el ${dateEs(e.at)}`, inR, qy + 80, ITAL(30), GRAY, "right", 0, 800);
+  text("Válido solo si el registro del Ejército lo confirma.", inR, qy + 118, ITAL(27), GRAY, "right", 0, 800);
   return cv;
 }
 const b64bytes = s => { const b = atob(s), u = new Uint8Array(b.length); for(let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
