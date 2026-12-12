@@ -330,6 +330,7 @@ def test_time_runs_out_and_offline_delivery_waits():
 
 def test_verify_page_without_sheet():
     page = C.new_page("phone", soldier=None)
+    page.context.route("**/data/soldados/config.json", lambda r: r.fulfill(status=200, content_type="application/json", body='{"sheetUrl": ""}'))
     try:
         page.goto(C.base_url(page) + "/verificar.html?id=VC-ABCDE-23456&n=B1&l=en&d=2026-03-11", wait_until="domcontentloaded")
         page.wait_for_function("() => !document.getElementById('state').textContent.includes('Comprobando')")
