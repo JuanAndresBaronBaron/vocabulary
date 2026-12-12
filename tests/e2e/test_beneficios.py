@@ -45,6 +45,7 @@ def test_page_loads_and_tabs():
 
 def test_calculator():
     page = C.new_page("phone", soldier=None)
+    page.emulate_media(reduced_motion="reduce")   # sin animar los números
     try:
         _open(page)
         def at(y, op=False):

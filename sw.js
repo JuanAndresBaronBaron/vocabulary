@@ -30,7 +30,7 @@
    con módulos viejos; y un «?v=» que no es VERSION va a sameUrl, que sin red no encuentra las copias que carryLazy pasa
    por su nombre (IELTS Prep se rompería sin conexión tras cada actualización). El shell se guarda sin el «?v=»: es de
    una sola versión, la de su nombre. */
-const VERSION = 51;
+const VERSION = 52;
 const SHELL_CACHE = "vocab-shell-v" + VERSION;
 const MEDIA_CACHE = "vocab-media";
 const SHELL = [
@@ -70,7 +70,7 @@ const SHELL = [
   "js/tech-boot.js",
   "js/flyer.js", "img/games/pajarito.png", "js/topos.js", "img/games/topos.png", "js/cuartel.js", "js/wordplay.js", "js/quiz.js", "js/grammargames.js", "img/games/cuartel.png", "img/games/adivina.png", "img/games/sopa.png", "img/games/crucigrama.png", "img/games/concurso.png", "img/games/verdadero.png", "img/games/cajas.png", "img/games/flechas.png", "img/games/ordenafrase.png", "img/games/completa.png", "img/games/detective.png",
   "js/ielts-boot.js",
-  "js/soldier.js", "data/soldados/config.json", "data/soldados/codes.json", "verificar.html", "beneficios.html",
+  "js/soldier.js", "data/soldados/config.json", "data/soldados/codes.json", "verificar.html", "beneficios.html", "js/vendor/lenis.min.js",
   "img/games/memoria.png", "img/games/lluvia.png", "img/games/globos.png", "img/games/letras.png", "img/games/lince.png",
   "img/pj/zorro.png", "img/pj/loro.png",
 ];

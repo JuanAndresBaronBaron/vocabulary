@@ -5,164 +5,382 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Beneficios de ser soldado · Ejército Nacional de Colombia</title>
 <meta name="description" content="Qué recibe un soldado del Ejército Nacional de Colombia: bonificación o salario, salud, vivienda con Caja Honor, primas, retiro y certificación gratuita en inglés, francés y danés.">
-<meta name="theme-color" content="#0E1F3B">
+<meta name="theme-color" content="#0A1730">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="preload" as="image" href="img/soldados/escudo-ejercito.png">
 <style>
-/* Beneficios de ser soldado: página pública (no pide código ni pasa por la Puerta), pensada para el celular.
-   Todo dato lleva su fuente en «Fuentes» (consultadas el 12-12-2026). Los valores en pesos son de 2026: al cambiar el
-   salario mínimo o el decreto de sueldos de la Fuerza Pública hay que revisar SM y BASE abajo y los textos. */
+/* Beneficios de ser soldado: página pública (no pide código ni pasa por la Puerta), primero para el celular y luego
+   tableta y escritorio. Todo dato lleva su fuente en «Fuentes» (consultadas el 12-12-2026). Los valores en pesos son de
+   2026: al cambiar el salario mínimo o el decreto de sueldos de la Fuerza Pública hay que revisar SM y BASE abajo y los
+   textos. Animaciones solo con transform y opacity (celulares modestos) y nada de movimiento con «reducir movimiento». */
 @font-face{font-family:Cinzel;src:url(fonts/cinzel-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
-:root{color-scheme:light dark;--bg:#F2F3F6;--card:#fff;--ink:#0B1426;--ink2:rgba(20,30,50,.72);--line:rgba(20,30,50,.10);
-  --navy:#0E1F3B;--navy2:#14284B;--teal:#1D6B63;--teal2:#2A8C80;--gold:#B8963E;--soft:rgba(29,107,99,.10)}
-@media (prefers-color-scheme:dark){:root{--bg:#05080F;--card:#121826;--ink:#F2F4F8;--ink2:rgba(225,230,240,.72);--line:rgba(255,255,255,.10);--soft:rgba(79,179,166,.14);--teal:#4FB3A6;--teal2:#5CC2B4}}
+:root{color-scheme:light dark;
+  --bg:#F3F4F7;--bg2:#E9ECF2;--card:#fff;--ink:#0B1426;--ink2:#4A5568;--ink3:#6B7484;--line:rgba(15,25,45,.09);
+  --navy:#0A1730;--navy2:#13284D;--navy3:#1C3A6B;--teal:#1D6B63;--teal2:#2A8C80;--tealS:rgba(29,107,99,.10);
+  --gold:#C9A961;--gold2:#E3CB8A;--r:22px;
+  --sh1:0 1px 2px rgba(10,20,40,.05),0 6px 18px rgba(10,20,40,.06);--sh2:0 2px 6px rgba(10,20,40,.06),0 22px 48px rgba(10,20,40,.14);
+  --ease:cubic-bezier(.2,.75,.2,1)}
+@media (prefers-color-scheme:dark){:root{--bg:#060B16;--bg2:#0A1222;--card:#101A2C;--ink:#EEF1F6;--ink2:#B2BBCB;--ink3:#8D97A8;--line:rgba(255,255,255,.08);
+  --teal:#4FB3A6;--teal2:#5CC2B4;--tealS:rgba(79,179,166,.13);--sh1:0 1px 2px rgba(0,0,0,.4);--sh2:0 24px 50px rgba(0,0,0,.5)}}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+html.lenis{scroll-behavior:auto}html.lenis,html.lenis body{height:auto}.lenis.lenis-stopped{overflow:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden;overflow-x:clip}
+html{overflow-x:hidden;overflow-x:clip}
+main{overflow-x:clip}
+img{max-width:100%}
 a{color:var(--teal)}
-.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+.wrap{width:100%;max-width:1160px;margin:0 auto;padding:0 20px}
+@media (min-width:768px){.wrap{padding:0 36px}}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:8px}
+
+/* barra de progreso y navegación fija */
+.prog{position:fixed;inset:0 0 auto;height:3px;z-index:60;background:linear-gradient(90deg,var(--gold),var(--gold2));transform-origin:0 50%;transform:scaleX(0)}
+.nav{position:fixed;inset:0 0 auto;z-index:50;background:rgba(10,23,48,.86);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);
+  border-bottom:1px solid rgba(255,255,255,.08);transform:translateY(-110%);transition:transform .45s var(--ease);padding-top:env(safe-area-inset-top)}
+.nav.on{transform:none}
+.nav .wrap{display:flex;align-items:center;gap:14px;height:58px}
+.nav .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:600 15px/1 Cinzel,Georgia,serif;letter-spacing:.04em;white-space:nowrap}
+.nav .brand img{width:30px;height:30px;object-fit:contain}
+.nav .links{margin-left:auto;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.nav .links::-webkit-scrollbar{display:none}
+.nav .links a{color:rgba(255,255,255,.78);text-decoration:none;font:600 14px/1 system-ui,sans-serif;padding:10px 12px;border-radius:999px;white-space:nowrap;transition:color .2s,background .2s}
+.nav .links a.cur{color:#fff;background:rgba(255,255,255,.12)}
+@media (max-width:560px){.nav .brand span{display:none}.nav .wrap{gap:6px}.nav .links{gap:0}.nav .links a{padding:9px 9px;font-size:13.5px}}
+
 /* portada */
-.hero{position:relative;overflow:hidden;color:#fff;background:radial-gradient(120% 90% at 50% 0%,#1B3664 0%,#0E1F3B 55%,#070F1F 100%);
-  padding:max(28px,env(safe-area-inset-top)) 0 56px;text-align:center}
-.hero::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,rgba(184,150,62,.7),transparent)}
-.hero img{width:112px;height:auto;filter:drop-shadow(0 8px 24px rgba(0,0,0,.45));margin:10px auto 14px;display:block}
-.kicker{margin:0;font:600 12px/1.3 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.72)}
-.hero h1{margin:10px 0 12px;font:600 clamp(28px,8vw,44px)/1.12 Cinzel,Georgia,serif;letter-spacing:.02em}
-.hero h1 span{color:#D9BE73}
-.hero p.lead{margin:0 auto;max-width:520px;color:rgba(255,255,255,.86);font-size:17px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:22px 0 0}
-.chips a{display:inline-flex;gap:6px;align-items:center;padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);
-  color:#fff;text-decoration:none;font:600 14px/1 system-ui,sans-serif;backdrop-filter:blur(8px)}
-.chips a:active{transform:scale(.97)}
-/* secciones */
-section{padding:34px 0 6px}
-h2{margin:0 0 6px;font:800 26px/1.2 ui-rounded,system-ui,sans-serif;letter-spacing:-.01em}
-h2 small{display:block;font:600 13px/1.3 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-bottom:6px}
-.sub{margin:0 0 18px;color:var(--ink2)}
-.card{background:var(--card);border-radius:20px;padding:18px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(10,20,40,.04),0 8px 24px rgba(10,20,40,.05)}
-.grid{display:grid;gap:12px;grid-template-columns:1fr}
-@media (min-width:600px){.grid{grid-template-columns:1fr 1fr}}
-/* políglota */
-.poly{background:linear-gradient(160deg,var(--navy2),#0B1730);color:#fff;border:0}
-.poly h3{margin:0 0 6px;font:800 21px/1.25 ui-rounded,system-ui,sans-serif}
-.poly p{margin:0;color:rgba(255,255,255,.82)}
-.langs{display:flex;gap:10px;margin:16px 0 4px}
-.lang{flex:1;border-radius:16px;padding:12px 8px;text-align:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);cursor:pointer;color:#fff;font:inherit}
-.lang b{display:block;font-size:30px;line-height:1.1}
-.lang span{font:700 14px/1.2 system-ui,sans-serif}
-.lang[aria-pressed=true]{background:rgba(184,150,62,.22);border-color:#D9BE73}
-.hello{min-height:54px;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.22);font:600 15px/1.4 system-ui,sans-serif}
-.hello i{font-style:normal;color:#D9BE73}
-.steps{counter-reset:s;list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
-.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start}
-.steps li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#D9BE73;color:#0E1F3B;font:800 15px/1 system-ui,sans-serif}
-.cefr{display:flex;gap:4px;margin:16px 0 6px}
-.cefr button{flex:1;padding:10px 0;border:0;border-radius:10px;font:800 14px/1 system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.12);cursor:pointer}
-.cefr button[aria-pressed=true]{background:#2A8C80}
-.cefr-t{min-height:44px;font-size:15px;color:rgba(255,255,255,.86)}
-.cert{margin-top:16px;border-radius:14px;background:#FBF8F0;color:#2B2416;padding:14px 16px;display:flex;gap:14px;align-items:center;border:2px solid #D9BE73}
-.cert .qr{flex:none;width:62px;height:62px;padding:4px;border-radius:6px;background:#fff}
-.cert .qr svg{display:block;width:100%;height:100%}
-.cert b{display:block;font:600 15px/1.25 Cinzel,Georgia,serif}
-.cert small{font-size:13px;color:#5B5038}
-/* pestañas */
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--line);margin:0 0 16px;position:sticky;top:8px;z-index:3;backdrop-filter:blur(12px)}
-.seg button{border:0;border-radius:11px;padding:11px 6px;font:700 15px/1.2 system-ui,sans-serif;color:var(--ink);background:transparent;cursor:pointer}
-.seg button[aria-selected=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12)}
-.pane[hidden]{display:none}
-/* tarjetas de beneficio */
-.ben{display:flex;gap:14px;align-items:flex-start}
-.ben .ic{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--soft);color:var(--teal)}
-.ben .ic svg{width:24px;height:24px}
-.ben h3{margin:0 0 4px;font:800 17px/1.3 ui-rounded,system-ui,sans-serif}
-.ben p{margin:0;color:var(--ink2);font-size:15.5px}
-.ben .big{display:block;margin:2px 0 4px;font:800 22px/1.2 ui-rounded,system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
-.src{display:inline-block;margin-top:6px;font-size:13px;color:var(--ink2)}
-.src a{color:inherit}
-/* calculadora */
-.calc label{display:block;font-weight:700;margin:0 0 6px}
-.calc input[type=range]{width:100%;accent-color:var(--teal);height:32px}
-.yrs{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
-.yrs output{font:800 28px/1 ui-rounded,system-ui,sans-serif;color:var(--teal)}
-.sw{display:flex;align-items:center;gap:10px;margin:12px 0 4px;font-size:15.5px}
-.sw input{width:22px;height:22px;accent-color:var(--teal)}
-.out{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0}
-.out div{border-radius:14px;background:var(--soft);padding:12px}
-.out small{display:block;color:var(--ink2);font-size:13px}
-.out b{font:800 20px/1.2 ui-rounded,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.tl{list-style:none;margin:18px 0 0;padding:0;position:relative}
-.tl::before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:2px;background:var(--line)}
-.tl li{position:relative;padding:0 0 14px 36px;color:var(--ink2);transition:color .25s}
-.tl li::before{content:"";position:absolute;left:4px;top:4px;width:16px;height:16px;border-radius:50%;background:var(--card);border:2px solid var(--line);transition:all .25s}
-.tl li b{color:var(--ink)}
-.tl li.on{color:var(--ink)}
-.tl li.on::before{background:var(--teal);border-color:var(--teal);box-shadow:0 0 0 4px var(--soft)}
-.note{font-size:14px;color:var(--ink2);margin:12px 0 0}
-/* cierre */
-.cta{text-align:center}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:14px;font:700 16px/1 system-ui,sans-serif;text-decoration:none;margin:6px 4px}
-.btn.pri{background:var(--teal);color:#fff}
+.hero{position:relative;overflow:hidden;isolation:isolate;color:#fff;background:var(--navy);min-height:min(100svh,920px);display:flex;align-items:center;
+  padding:calc(64px + env(safe-area-inset-top)) 0 132px}
+.hero .bgx{position:absolute;inset:0;z-index:-1;background:
+  radial-gradient(60% 50% at 50% 30%,rgba(41,82,150,.55),transparent 70%),
+  radial-gradient(40% 40% at 85% 90%,rgba(29,107,99,.35),transparent 70%),
+  linear-gradient(180deg,#0E2145 0%,#0A1730 60%,#071022 100%)}
+.hero .orb{position:absolute;z-index:-1;border-radius:50%;pointer-events:none;will-change:transform}
+.hero .o1{width:70vmax;height:70vmax;left:-30vmax;top:-30vmax;background:radial-gradient(closest-side,rgba(201,169,97,.16),transparent);animation:drift 22s ease-in-out infinite alternate}
+.hero .o2{width:60vmax;height:60vmax;right:-28vmax;bottom:-30vmax;background:radial-gradient(closest-side,rgba(42,140,128,.22),transparent);animation:drift 26s ease-in-out -8s infinite alternate-reverse}
+@keyframes drift{to{transform:translate3d(8vmax,6vmax,0) scale(1.08)}}
+.hero .grid-bg{position:absolute;inset:0;z-index:-1;opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(70% 60% at 50% 40%,#000,transparent);mask-image:radial-gradient(70% 60% at 50% 40%,#000,transparent)}
+.hero .hin{text-align:center;max-width:820px;margin:0 auto}
+.crest{position:relative;width:132px;margin:0 auto 18px}
+.crest::before{content:"";position:absolute;inset:-28%;border-radius:50%;background:radial-gradient(closest-side,rgba(227,203,138,.28),transparent);animation:glow 5s ease-in-out infinite}
+.crest img{position:relative;display:block;width:100%;height:auto;filter:drop-shadow(0 14px 30px rgba(0,0,0,.5));animation:float 7s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+@keyframes glow{50%{opacity:.55;transform:scale(.92)}}
+.kicker{display:inline-flex;align-items:center;gap:10px;margin:0;font:600 12px/1.3 system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--gold2)}
+.kicker::before,.kicker::after{content:"";width:28px;height:1px;background:currentColor;opacity:.6}
+.hero h1{margin:16px 0 16px;font:600 clamp(34px,9vw,76px)/1.04 Cinzel,Georgia,serif;letter-spacing:.01em;text-wrap:balance}
+.hero h1 .gw{background:linear-gradient(100deg,#F3E2B1 0%,#C9A961 45%,#F3E2B1 90%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 6s linear infinite}
+@keyframes sheen{to{background-position:-200% 0}}
+.lead{margin:0 auto;max-width:600px;color:rgba(255,255,255,.84);font-size:clamp(17px,2.4vw,20px);text-wrap:pretty}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:30px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:14px;font:700 16px/1 system-ui,sans-serif;text-decoration:none;
+  transition:transform .25s var(--ease),box-shadow .25s,background .25s;-webkit-tap-highlight-color:transparent}
+.btn svg{width:18px;height:18px}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:linear-gradient(180deg,#E3CB8A,#C9A961);color:#0A1730;box-shadow:0 10px 30px rgba(201,169,97,.35)}
+.btn.ghost{color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22)}
+.btn.pri{background:var(--teal);color:#fff;box-shadow:0 10px 26px rgba(29,107,99,.3)}
 .btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
-details.srcs summary{cursor:pointer;font-weight:700;padding:6px 0}
-details.srcs ol{padding-left:20px;font-size:14.5px;color:var(--ink2)}
-details.srcs li{margin:0 0 8px}
-footer{padding:28px 0 max(28px,env(safe-area-inset-bottom));font-size:13.5px;color:var(--ink2);text-align:center}
-/* aparición al bajar */
-.rv{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
-.rv.in{opacity:1;transform:none}
+@media (hover:hover){.btn:hover{transform:translateY(-2px)}.btn.ghost:hover{background:rgba(255,255,255,.14)}}
+.cue{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);color:rgba(255,255,255,.55);animation:bob 2.2s ease-in-out infinite}
+.cue svg{width:26px;height:26px;display:block}
+@keyframes bob{50%{transform:translate(-50%,7px)}}
+@media (max-height:640px){.cue{display:none}}
+/* entrada de la portada */
+.ld{opacity:0;transform:translateY(18px);animation:up .9s var(--ease) forwards paused;animation-delay:calc(var(--d,0) * 110ms + 250ms)}
+.hero.go .ld{animation-play-state:running}
+@keyframes up{to{opacity:1;transform:none}}
+
+/* cifras */
+.stats{position:relative;z-index:2;margin-top:-84px}
+.stats ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (min-width:900px){.stats ul{grid-template-columns:repeat(4,1fr);gap:14px}}
+.stat{background:var(--card);border-radius:var(--r);padding:18px 16px;box-shadow:var(--sh2);border:1px solid var(--line);position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;left:16px;right:16px;top:0;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,var(--gold),transparent)}
+.stat b{display:block;font:800 clamp(24px,5.4vw,34px)/1.1 ui-rounded,system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stat span{display:block;margin-top:6px;font-size:14px;line-height:1.35;color:var(--ink2)}
+
+/* secciones */
+.sec{padding-top:84px;padding-bottom:8px}
+@media (min-width:900px){.sec{padding-top:120px}}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;font:700 12.5px/1 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--teal)}
+.eyebrow::before{content:"";width:22px;height:2px;border-radius:2px;background:var(--gold)}
+h2{margin:0 0 12px;font:800 clamp(30px,6vw,48px)/1.08 ui-rounded,system-ui,sans-serif;letter-spacing:-.025em;text-wrap:balance}
+.sub{margin:0 0 28px;color:var(--ink2);font-size:clamp(17px,2vw,19px);max-width:640px;text-wrap:pretty}
+.card{background:var(--card);border-radius:var(--r);border:1px solid var(--line);box-shadow:var(--sh1)}
+
+/* políglota */
+.poly{display:grid;gap:28px;align-items:center;grid-template-columns:minmax(0,1fr)}
+@media (min-width:960px){.poly{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px}}
+.langs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 12px}
+.lang{position:relative;border-radius:18px;padding:14px 8px 12px;text-align:center;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh1);cursor:pointer;color:var(--ink);font:inherit;
+  transition:transform .3s var(--ease),border-color .3s,box-shadow .3s}
+.lang b{display:block;font-size:32px;line-height:1.1}
+.lang span{display:block;margin-top:4px;font:700 14.5px/1.2 system-ui,sans-serif}
+.lang[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,169,97,.25),var(--sh1);transform:translateY(-2px)}
+.lang .sp{position:absolute;top:8px;right:8px;width:18px;height:18px;color:var(--teal);opacity:0;transition:opacity .2s}
+.lang[aria-pressed=true] .sp{opacity:1}
+.hello{min-height:78px;margin:0 0 22px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,var(--navy2),var(--navy));color:#fff;font:600 15.5px/1.45 system-ui,sans-serif}
+.hello i{font-style:normal;font-weight:500;color:var(--gold2)}
+.hello.swap{animation:fadein .45s var(--ease)}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:4px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start;padding:10px 0;position:relative}
+.steps li::before{content:counter(s);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--tealS);color:var(--teal);font:800 16px/1 ui-rounded,system-ui,sans-serif}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:19px;top:52px;bottom:-6px;width:2px;background:var(--line)}
+.steps b{display:block;font-weight:700}
+.steps span{color:var(--ink2);font-size:15.5px}
+.more{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-weight:700;text-decoration:none}
+.more svg{width:16px;height:16px;transition:transform .25s var(--ease)}
+.more:hover svg{transform:translateX(3px)}
+/* escena: celular + certificado */
+.scene{--pw:min(54vw,240px);position:relative;height:calc(var(--pw) * 2.06 + 120px);margin:8px 0 0}
+@media (min-width:600px){.scene{--pw:250px}}
+@media (min-width:960px){.scene{--pw:270px;height:640px;margin:0}}
+.scene .halo{position:absolute;inset:8% 6%;border-radius:40px;background:radial-gradient(60% 60% at 50% 45%,rgba(28,58,107,.18),transparent 70%)}
+.phone{position:absolute;left:6%;top:0;width:var(--pw);aspect-ratio:9/18.5;border-radius:38px;padding:9px;background:linear-gradient(160deg,#2B3446,#0B1020);box-shadow:var(--sh2),inset 0 0 0 1.5px rgba(255,255,255,.12);transform:rotate(-4deg)}
+.phone::before{content:"";position:absolute;top:16px;left:50%;width:30%;height:18px;margin-left:-15%;border-radius:12px;background:#05070C;z-index:2}
+.phone img{display:block;width:100%;height:100%;object-fit:contain;object-position:top;border-radius:30px;background:#F2F2F7}
+.paper{position:absolute;right:0;bottom:8px;width:min(72vw,380px);border-radius:8px;box-shadow:var(--sh2);transform:rotate(5deg);background:#FBF8F0}
+.paper img{display:block;width:100%;height:auto;border-radius:8px}
+
+.badge{position:absolute;right:0;top:14%;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--card);box-shadow:var(--sh2);border:1px solid var(--line);font:700 14px/1.2 system-ui,sans-serif}
+.badge i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--tealS);color:var(--teal);font-style:normal}
+.badge i svg{width:18px;height:18px}
+.badge small{display:block;font-weight:500;color:var(--ink3);font-size:12.5px}
+.par{will-change:transform}
+.scene .phone,.scene .paper{transition:none}
+/* niveles */
+.cefr-box{margin-top:30px;padding:20px;border-radius:var(--r)}
+.cefr-box h3{margin:0 0 4px;font:800 18px/1.3 ui-rounded,system-ui,sans-serif}
+.cefr{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:14px 0 10px}
+.cefr button{position:relative;z-index:1;padding:12px 0;border:0;border-radius:12px;font:800 15px/1 system-ui,sans-serif;color:var(--ink);background:var(--bg2);cursor:pointer;transition:color .3s,background .3s,transform .3s var(--ease)}
+.cefr button.lit{background:var(--tealS);color:var(--teal)}
+.cefr button[aria-pressed=true]{background:var(--teal);color:#fff;transform:translateY(-2px)}
+.cefr-t{min-height:48px;margin:0;color:var(--ink2)}
+
+/* beneficios */
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:16px;background:var(--bg2);margin:0 0 22px;max-width:520px}
+.seg .ind{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:12px;background:var(--card);box-shadow:0 2px 10px rgba(10,20,40,.12);transition:transform .45s var(--ease)}
+.seg[data-k="1"] .ind{transform:translateX(100%)}
+.seg button{position:relative;z-index:1;border:0;background:transparent;border-radius:12px;padding:13px 8px;font:700 15.5px/1.2 system-ui,sans-serif;color:var(--ink2);cursor:pointer;transition:color .3s}
+.seg button[aria-selected=true]{color:var(--ink)}
+.pane[hidden]{display:none}
+.bgrid{display:grid;gap:14px;grid-template-columns:1fr}
+@media (min-width:640px){.bgrid{grid-template-columns:1fr 1fr}}
+@media (min-width:1024px){.bgrid{grid-template-columns:repeat(3,1fr);gap:18px}}
+.ben{position:relative;overflow:hidden;padding:22px 20px 18px;display:flex;flex-direction:column;gap:10px;transition:transform .35s var(--ease),box-shadow .35s}
+.ben::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--teal),var(--gold));opacity:0;transition:opacity .35s}
+@media (hover:hover){.ben:hover{transform:translateY(-5px);box-shadow:var(--sh2)}.ben:hover::before{opacity:1}.ben:hover .ic{transform:scale(1.06) rotate(-3deg)}}
+.ben .ic{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,var(--navy3),var(--navy));box-shadow:0 8px 18px rgba(14,33,69,.25);transition:transform .35s var(--ease)}
+.ben .ic svg{width:25px;height:25px}
+.ben h3{margin:4px 0 0;font:800 18px/1.3 ui-rounded,system-ui,sans-serif}
+.ben p{margin:0;color:var(--ink2);font-size:15.5px}
+.ben .big{display:block;font:800 26px/1.15 ui-rounded,system-ui,sans-serif;letter-spacing:-.02em;color:var(--teal);font-variant-numeric:tabular-nums}
+.ben .src{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--ink3)}
+.ben .src a{color:inherit}
+.ben > div{display:contents}
+
+/* calculadora */
+.calc{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.calc{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:start}}
+.ctl{padding:22px}
+.yrs{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px}
+.yrs label{font-weight:800;font-size:17px}
+.yrs output{font:800 46px/1 ui-rounded,system-ui,sans-serif;color:var(--teal);font-variant-numeric:tabular-nums}
+.yrs output small{font-size:16px;font-weight:700;color:var(--ink3);margin-left:4px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;cursor:pointer;--p:15%}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--teal) var(--p),var(--bg2) var(--p))}
+input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--teal) var(--p),var(--bg2) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:#fff;border:3px solid var(--teal);box-shadow:0 4px 12px rgba(0,0,0,.2);transition:transform .2s}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--teal);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+.ticks{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink3);margin:-4px 2px 10px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:15.5px;cursor:pointer}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw .t{flex:none;width:52px;height:32px;border-radius:999px;background:var(--bg2);position:relative;transition:background .3s}
+.sw .t::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .35s var(--ease)}
+.sw input:checked + .t{background:var(--teal)}
+.sw input:checked + .t::after{transform:translateX(20px)}
+.sw input:focus-visible + .t{outline:3px solid var(--gold);outline-offset:3px}
+.total{margin:18px 0 4px;padding:18px;border-radius:18px;background:linear-gradient(135deg,var(--navy2),var(--navy));color:#fff}
+.total small{display:block;color:rgba(255,255,255,.7);font-size:13.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.total b{display:block;margin-top:4px;font:800 clamp(34px,8vw,46px)/1.05 ui-rounded,system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.out{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.out div{border-radius:14px;background:var(--bg2);padding:12px 10px}
+.out small{display:block;color:var(--ink3);font-size:12.5px;line-height:1.25}
+.out b{display:block;margin-top:4px;font:800 16.5px/1.2 ui-rounded,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+@media (max-width:560px){.out{grid-template-columns:1fr 1fr}.out div:last-child{grid-column:1/-1}}
+.road{padding:22px}
+.road h3{margin:0 0 14px;font:800 18px/1.3 ui-rounded,system-ui,sans-serif}
+.tlw{position:relative}.tl{list-style:none;margin:0;padding:0}
+.tlw .rail,.tlw .fill{position:absolute;left:15px;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--bg2)}
+.tlw .fill{background:linear-gradient(180deg,var(--teal),var(--gold));transform-origin:top;transform:scaleY(0);transition:transform .6s var(--ease);bottom:10px}
+.tl li{position:relative;padding:4px 0 18px 48px;color:var(--ink3);transition:color .35s}
+.tl li:last-child{padding-bottom:4px}
+.tl li::before{content:"";position:absolute;left:6px;top:6px;width:21px;height:21px;border-radius:50%;background:var(--card);border:3px solid var(--bg2);transition:all .35s var(--ease)}
+.tl li b{display:block;color:var(--ink2);font-weight:800;transition:color .35s}
+.tl li.on{color:var(--ink2)}
+.tl li.on b{color:var(--ink)}
+.tl li.on::before{border-color:var(--teal);background:var(--teal);box-shadow:0 0 0 5px var(--tealS)}
+.note{font-size:13.5px;color:var(--ink3);margin:14px 0 0}
+
+/* cierre */
+.band{position:relative;overflow:hidden;isolation:isolate;margin-top:100px;border-radius:30px;padding:48px 24px;text-align:center;color:#fff;background:linear-gradient(140deg,#13284D,#0A1730 60%,#0B2A33)}
+.band::before{content:"";position:absolute;z-index:-1;right:-60px;bottom:-60px;width:280px;height:280px;background:url(img/soldados/escudo-ejercito.png) center/contain no-repeat;opacity:.08}
+.band h2{color:#fff}
+.band p{margin:0 auto 24px;max-width:560px;color:rgba(255,255,255,.82)}
+@media (min-width:900px){.band{padding:72px 48px}}
+.srcs{margin-top:64px;padding:8px 20px}
+.srcs summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;font-weight:800}
+.srcs summary::-webkit-details-marker{display:none}
+.srcs summary svg{width:20px;height:20px;transition:transform .3s var(--ease);flex:none}
+.srcs[open] summary svg{transform:rotate(180deg)}
+.srcs ol{margin:0;padding:0 0 4px 22px;font-size:14.5px;color:var(--ink2);columns:1}
+@media (min-width:900px){.srcs ol{columns:2;column-gap:40px}}
+.srcs li{margin:0 0 10px;break-inside:avoid}
+.srcs li:target{color:var(--ink);font-weight:600}
+footer{padding:36px 0 max(36px,env(safe-area-inset-bottom));font-size:13.5px;color:var(--ink3);text-align:center}
+footer img{width:34px;opacity:.8;display:block;margin:0 auto 10px}
+
+/* telón de entrada (una vez por sesión) */
+.loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#070F1F;color:#fff;clip-path:inset(0 0 0 0);transition:clip-path 1s cubic-bezier(.77,0,.18,1)}
+.loader.out{clip-path:inset(0 0 100% 0);pointer-events:none}
+.loader .lw{display:flex;flex-direction:column;align-items:center;gap:18px}
+.loader img{width:84px;opacity:0;transform:scale(.8);animation:lin .9s var(--ease) .1s forwards}
+.loader .ltx{display:flex;gap:.12em;font:600 clamp(20px,5vw,30px)/1 Cinzel,Georgia,serif;letter-spacing:.2em;overflow:hidden}
+.loader .ltx span{display:inline-block;transform:translateY(110%);animation:rise .7s var(--ease) forwards;animation-delay:calc(var(--k) * 45ms + 250ms)}
+.loader .bar{width:120px;height:2px;background:rgba(255,255,255,.15);overflow:hidden;border-radius:2px}
+.loader .bar i{display:block;height:100%;background:var(--gold);transform-origin:0;transform:scaleX(0);animation:barfill 1.1s var(--ease) .2s forwards}
+@keyframes lin{to{opacity:1;transform:none}}
+@keyframes rise{to{transform:none}}
+@keyframes barfill{to{transform:scaleX(1)}}
+html.nolo .loader{display:none}
+/* palabras del título que suben desde una máscara */
+.hero h1 .w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .04em .08em;margin:0 -.04em -.08em}
+.hero h1 .w > span{display:inline-block;transform:translateY(105%);transition:transform 1.1s var(--ease);transition-delay:calc(var(--k) * 90ms)}
+.hero.go h1 .w > span{transform:none}
+.hero .hin{will-change:transform,opacity}
+/* manifiesto fijo: las palabras se encienden al bajar */
+.mani{position:relative;height:240vh;margin-top:40px}
+.mani .stick{position:sticky;top:0;height:100vh;height:100svh;display:grid;place-items:center;overflow:hidden}
+.mani p{margin:0;max-width:980px;padding:0 24px;font:800 clamp(30px,6.4vw,64px)/1.14 ui-rounded,system-ui,sans-serif;letter-spacing:-.025em;text-wrap:balance;text-align:center}
+.mani .wd{color:var(--ink);opacity:.14;transition:opacity .35s,color .35s}
+.mani .wd.lit{opacity:1}
+.mani .wd.key.lit{color:var(--teal)}
+.mani .mbar{position:absolute;left:50%;bottom:9vh;width:120px;height:3px;margin-left:-60px;border-radius:3px;background:var(--line);overflow:hidden}
+.mani .mbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));transform-origin:0;transform:scaleX(0)}
+/* cierre que se abre en círculo */
+.band{will-change:clip-path}
+
+/* aparición al bajar (escalonada con --i) */
+.js .rv{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:calc(var(--i,0) * 70ms)}
+.js .rv.in{opacity:1;transform:none}
+.js .pop .ben{opacity:0;transform:translateY(18px) scale(.98);animation:up .6s var(--ease) forwards;animation-delay:calc(var(--i,0) * 60ms)}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .ld,.js .rv,.js .pop .ben{opacity:1!important;transform:none!important}
+  .par{transform:none!important;translate:none!important}
+  .hero h1 .w > span{transform:none!important}
+  .mani{height:auto}.mani .stick{position:static;height:auto;padding:80px 0}.mani .wd{opacity:1}
+  .band{clip-path:none!important}
+}
 </style>
 </head>
 <body>
-<header class="hero">
+<script>try{if(sessionStorage.getItem("ben:lo")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("nolo");sessionStorage.setItem("ben:lo","1")}catch(e){}</script>
+<div class="loader" id="loader" aria-hidden="true"><div class="lw"><img src="img/soldados/escudo-ejercito.png" alt="" width="84" height="84"><div class="ltx"><span style="--k:0">E</span><span style="--k:1">J</span><span style="--k:2">É</span><span style="--k:3">R</span><span style="--k:4">C</span><span style="--k:5">I</span><span style="--k:6">T</span><span style="--k:7">O</span></div><div class="bar"><i></i></div></div></div>
+<div class="prog" id="prog" aria-hidden="true"></div>
+<nav class="nav" id="nav" aria-label="Secciones">
   <div class="wrap">
-    <p class="kicker">Ejército Nacional de Colombia</p>
-    <img src="img/soldados/escudo-ejercito.png" alt="Escudo del Ejército Nacional de Colombia" width="112" height="112">
-    <h1>Ser soldado, <span>ser políglota</span></h1>
-    <p class="lead">Un trabajo estable que te paga, te cuida y te deja certificado en inglés, francés y danés sin pagar un peso.</p>
-    <nav class="chips" aria-label="Secciones">
-      <a href="#idiomas">Idiomas</a><a href="#beneficios">Beneficios</a><a href="#calculadora">Tu carrera</a><a href="#fuentes">Fuentes</a>
-    </nav>
+    <a class="brand" href="#top"><img src="img/soldados/escudo-ejercito.png" alt="" width="30" height="30"><span>Ejército Nacional</span></a>
+    <div class="links"><a href="#idiomas">Idiomas</a><a href="#beneficios">Beneficios</a><a href="#calculadora">Tu carrera</a><a href="#fuentes">Fuentes</a></div>
   </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="bgx"></div><div class="grid-bg"></div><div class="orb o1"></div><div class="orb o2"></div>
+  <div class="wrap hin">
+    <div class="crest ld" style="--d:0"><img src="img/soldados/escudo-ejercito.png" alt="Escudo del Ejército Nacional de Colombia" width="132" height="132"></div>
+    <p class="kicker ld" style="--d:1">Ejército Nacional de Colombia</p>
+    <h1 id="h1">Ser soldado,<br><span class="g">ser políglota</span></h1>
+    <p class="lead ld" style="--d:3">Un trabajo estable que te paga, te cuida y te deja certificado en inglés, francés y danés sin pagar un peso.</p>
+    <div class="ctas ld" style="--d:4">
+      <a class="btn gold" href="#beneficios">Ver beneficios</a>
+      <a class="btn ghost" href="#calculadora">Calcular mi sueldo</a>
+    </div>
+  </div>
+  <a class="cue" href="#cifras" aria-label="Bajar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></a>
 </header>
 
-<main class="wrap">
-  <section id="idiomas" class="rv">
-    <h2><small>Exclusivo para soldados</small>Políglota certificado</h2>
-    <p class="sub">Con el código de tu unidad se abre el programa de idiomas: lecciones con audio, juegos y un examen oficial de nivel.</p>
-    <div class="card poly">
-      <h3>Tres idiomas, gratis, en tu celular</h3>
-      <p>Toca un idioma para oír cómo suena un saludo militar.</p>
-      <div class="langs" role="group" aria-label="Idiomas">
-        <button type="button" class="lang" data-l="en" aria-pressed="true"><b aria-hidden="true">🇬🇧</b><span>Inglés</span></button>
-        <button type="button" class="lang" data-l="fr" aria-pressed="false"><b aria-hidden="true">🇫🇷</b><span>Francés</span></button>
-        <button type="button" class="lang" data-l="da" aria-pressed="false"><b aria-hidden="true">🇩🇰</b><span>Danés</span></button>
+<main>
+  <div class="wrap stats" id="cifras">
+    <ul>
+      <li class="stat rv" style="--i:0"><b data-count="2451267" data-fmt="cop">$2.451.267</b><span>sueldo básico al mes de un soldado profesional (2026)</span></li>
+      <li class="stat rv" style="--i:1"><b data-count="41">41</b><span>salarios mínimos de subsidio para tu casa con Caja Honor</span></li>
+      <li class="stat rv" style="--i:2"><b data-count="3">3</b><span>idiomas con certificado oficial de nivel, gratis</span></li>
+      <li class="stat rv" style="--i:3"><b data-count="20">20</b><span>años de servicio para tu asignación de retiro mensual</span></li>
+    </ul>
+  </div>
+
+  <section class="mani" id="mani" aria-label="Por qué ser soldado">
+    <div class="stick"><p id="mani-t">Servir a Colombia también es prepararte para el mundo: un *sueldo estable*, *salud* para tu familia, una *casa propia* y un *idioma certificado*.</p><span class="mbar" aria-hidden="true"><i id="mani-b"></i></span></div>
+  </section>
+
+  <section class="sec wrap" id="idiomas">
+    <div class="poly">
+      <div>
+        <p class="eyebrow rv">Exclusivo para soldados</p>
+        <h2 class="rv" style="--i:1">Políglota certificado</h2>
+        <p class="sub rv" style="--i:2">Con el código de tu unidad se abre el programa de idiomas: lecciones con audio, juegos con jerga militar y un examen supervisado que mide tu nivel.</p>
+        <div class="rv" style="--i:3">
+          <div class="langs" role="group" aria-label="Idiomas: toca para oír un saludo">
+            <button type="button" class="lang" data-l="en" aria-pressed="true"><b aria-hidden="true">🇬🇧</b><span>Inglés</span><svg class="sp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+            <button type="button" class="lang" data-l="fr" aria-pressed="false"><b aria-hidden="true">🇫🇷</b><span>Francés</span><svg class="sp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+            <button type="button" class="lang" data-l="da" aria-pressed="false"><b aria-hidden="true">🇩🇰</b><span>Danés</span><svg class="sp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+          </div>
+          <p class="hello" id="hello" aria-live="polite"></p>
+        </div>
+        <ol class="steps">
+          <li class="rv" style="--i:0"><div><b>Activa tu acceso</b><span>Con el código que te da tu unidad.</span></div></li>
+          <li class="rv" style="--i:1"><div><b>Estudia a tu ritmo</b><span>Lecciones cortas, repaso y juegos en tu celular.</span></div></li>
+          <li class="rv" style="--i:2"><div><b>Presenta el examen</b><span>36 preguntas en 30 minutos, con la clave del día que da tu supervisor.</span></div></li>
+          <li class="rv" style="--i:3"><div><b>Recibe tu certificado</b><span>En PDF, con un código QR que cualquiera puede comprobar.</span></div></li>
+        </ol>
+        <a class="more rv" href="guia-examen.html">Ver la guía del examen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
-      <p class="hello" id="hello" aria-live="polite"></p>
-      <ol class="steps">
-        <li><span>Activa el modo Soldado con el código de tu unidad.</span></li>
-        <li><span>Estudia a tu ritmo: lecciones cortas, repaso y juegos con jerga militar.</span></li>
-        <li><span>Presenta el examen de nivel: 30 minutos, con clave del día que da tu supervisor.</span></li>
-        <li><span>Recibe tu certificado en PDF con código QR que cualquiera puede comprobar.</span></li>
-      </ol>
+      <div class="scene rv" style="--i:2" aria-hidden="true">
+        <div class="halo"></div>
+        <div class="phone par" data-par="-0.06"><img src="img/soldados/guia/08-pregunta-vocabulario.webp" alt="" width="780" height="1200" loading="lazy" decoding="async"></div>
+        <div class="paper par" data-par="0.08"><img src="img/soldados/guia/10-certificado.webp" alt="" width="1400" height="1082" loading="lazy" decoding="async"></div>
+        <div class="badge par" data-par="-0.12"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><div>Certificado válido<small>Comprobado en el registro</small></div></div>
+      </div>
+    </div>
+    <div class="card cefr-box rv">
+      <h3>Seis niveles, como en el resto del mundo</h3>
+      <p class="cefr-t" style="min-height:0">El examen te ubica en el Marco Común Europeo de Referencia. Toca un nivel.</p>
       <div class="cefr" role="group" aria-label="Niveles del Marco Común Europeo">
         <button type="button" aria-pressed="false">A1</button><button type="button" aria-pressed="false">A2</button><button type="button" aria-pressed="true">B1</button>
         <button type="button" aria-pressed="false">B2</button><button type="button" aria-pressed="false">C1</button><button type="button" aria-pressed="false">C2</button>
       </div>
       <p class="cefr-t" id="cefr-t" aria-live="polite"></p>
-      <div class="cert" aria-hidden="true"><span class="qr"><svg viewBox="0 0 21 21" shape-rendering="crispEdges"><path fill="#111" d="M0 0h1v1h-1zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1zM1 0h1v1h-1zM1 6h1v1h-1zM2 0h1v1h-1zM2 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 6h1v1h-1zM3 0h1v1h-1zM3 2h1v1h-1zM3 3h1v1h-1zM3 4h1v1h-1zM3 6h1v1h-1zM4 0h1v1h-1zM4 2h1v1h-1zM4 3h1v1h-1zM4 4h1v1h-1zM4 6h1v1h-1zM5 0h1v1h-1zM5 6h1v1h-1zM6 0h1v1h-1zM6 1h1v1h-1zM6 2h1v1h-1zM6 3h1v1h-1zM6 4h1v1h-1zM6 5h1v1h-1zM6 6h1v1h-1zM14 0h1v1h-1zM14 1h1v1h-1zM14 2h1v1h-1zM14 3h1v1h-1zM14 4h1v1h-1zM14 5h1v1h-1zM14 6h1v1h-1zM15 0h1v1h-1zM15 6h1v1h-1zM16 0h1v1h-1zM16 2h1v1h-1zM16 3h1v1h-1zM16 4h1v1h-1zM16 6h1v1h-1zM17 0h1v1h-1zM17 2h1v1h-1zM17 3h1v1h-1zM17 4h1v1h-1zM17 6h1v1h-1zM18 0h1v1h-1zM18 2h1v1h-1zM18 3h1v1h-1zM18 4h1v1h-1zM18 6h1v1h-1zM19 0h1v1h-1zM19 6h1v1h-1zM20 0h1v1h-1zM20 1h1v1h-1zM20 2h1v1h-1zM20 3h1v1h-1zM20 4h1v1h-1zM20 5h1v1h-1zM20 6h1v1h-1zM0 14h1v1h-1zM0 15h1v1h-1zM0 16h1v1h-1zM0 17h1v1h-1zM0 18h1v1h-1zM0 19h1v1h-1zM0 20h1v1h-1zM1 14h1v1h-1zM1 20h1v1h-1zM2 14h1v1h-1zM2 16h1v1h-1zM2 17h1v1h-1zM2 18h1v1h-1zM2 20h1v1h-1zM3 14h1v1h-1zM3 16h1v1h-1zM3 17h1v1h-1zM3 18h1v1h-1zM3 20h1v1h-1zM4 14h1v1h-1zM4 16h1v1h-1zM4 17h1v1h-1zM4 18h1v1h-1zM4 20h1v1h-1zM5 14h1v1h-1zM5 20h1v1h-1zM6 14h1v1h-1zM6 15h1v1h-1zM6 16h1v1h-1zM6 17h1v1h-1zM6 18h1v1h-1zM6 19h1v1h-1zM6 20h1v1h-1zM0 8h1v1h-1zM0 9h1v1h-1zM0 11h1v1h-1zM1 8h1v1h-1zM1 9h1v1h-1zM1 11h1v1h-1zM1 12h1v1h-1zM2 8h1v1h-1zM2 9h1v1h-1zM2 10h1v1h-1zM2 12h1v1h-1zM3 8h1v1h-1zM3 12h1v1h-1zM4 9h1v1h-1zM4 11h1v1h-1zM4 12h1v1h-1zM5 8h1v1h-1zM5 9h1v1h-1zM5 11h1v1h-1zM6 9h1v1h-1zM6 11h1v1h-1zM6 12h1v1h-1zM7 8h1v1h-1zM7 10h1v1h-1zM7 11h1v1h-1zM8 0h1v1h-1zM8 1h1v1h-1zM8 4h1v1h-1zM8 9h1v1h-1zM8 11h1v1h-1zM8 12h1v1h-1zM8 14h1v1h-1zM8 16h1v1h-1zM9 0h1v1h-1zM9 4h1v1h-1zM9 7h1v1h-1zM9 9h1v1h-1zM9 14h1v1h-1zM9 15h1v1h-1zM9 17h1v1h-1zM9 18h1v1h-1zM9 19h1v1h-1zM9 20h1v1h-1zM10 0h1v1h-1zM10 2h1v1h-1zM10 3h1v1h-1zM10 4h1v1h-1zM10 6h1v1h-1zM10 7h1v1h-1zM10 12h1v1h-1zM10 13h1v1h-1zM10 14h1v1h-1zM10 17h1v1h-1zM10 18h1v1h-1zM10 19h1v1h-1zM10 20h1v1h-1zM11 2h1v1h-1zM11 3h1v1h-1zM11 4h1v1h-1zM11 5h1v1h-1zM11 12h1v1h-1zM11 17h1v1h-1zM11 18h1v1h-1zM11 19h1v1h-1zM12 0h1v1h-1zM12 1h1v1h-1zM12 2h1v1h-1zM12 3h1v1h-1zM12 4h1v1h-1zM12 5h1v1h-1zM12 6h1v1h-1zM12 7h1v1h-1zM12 8h1v1h-1zM12 9h1v1h-1zM12 10h1v1h-1zM12 13h1v1h-1zM12 14h1v1h-1zM12 15h1v1h-1zM12 16h1v1h-1zM12 17h1v1h-1zM12 20h1v1h-1zM13 9h1v1h-1zM13 10h1v1h-1zM13 11h1v1h-1zM13 12h1v1h-1zM13 14h1v1h-1zM13 15h1v1h-1zM13 18h1v1h-1zM13 20h1v1h-1zM14 12h1v1h-1zM14 13h1v1h-1zM14 14h1v1h-1zM14 18h1v1h-1zM14 19h1v1h-1zM15 13h1v1h-1zM15 15h1v1h-1zM15 16h1v1h-1zM15 17h1v1h-1zM15 18h1v1h-1zM15 19h1v1h-1zM16 9h1v1h-1zM16 13h1v1h-1zM16 14h1v1h-1zM16 15h1v1h-1zM16 16h1v1h-1zM16 17h1v1h-1zM17 8h1v1h-1zM17 11h1v1h-1zM17 16h1v1h-1zM17 17h1v1h-1zM17 19h1v1h-1zM18 9h1v1h-1zM18 10h1v1h-1zM18 13h1v1h-1zM18 14h1v1h-1zM18 15h1v1h-1zM18 18h1v1h-1zM19 9h1v1h-1zM19 11h1v1h-1zM19 12h1v1h-1zM19 17h1v1h-1zM19 20h1v1h-1zM20 8h1v1h-1zM20 9h1v1h-1zM20 10h1v1h-1zM20 12h1v1h-1zM20 13h1v1h-1zM20 14h1v1h-1zM20 16h1v1h-1zM20 17h1v1h-1zM20 20h1v1h-1z"/></svg></span><div><b>Certificado de nivel de idioma</b><small>Inglés · Nivel B1 · Comprobable con el QR en el registro del Ejército</small></div></div>
     </div>
   </section>
 
-  <section id="beneficios" class="rv">
-    <h2><small>Lo que dice la ley</small>Beneficios de ser soldado</h2>
-    <p class="sub">Cambian según cómo estés vinculado. Elige tu caso.</p>
-    <div class="seg" role="tablist" aria-label="Tipo de soldado">
+  <section class="sec wrap" id="beneficios">
+    <p class="eyebrow rv">Lo que dice la ley</p>
+    <h2 class="rv" style="--i:1">Beneficios de ser soldado</h2>
+    <p class="sub rv" style="--i:2">Cambian según cómo estés vinculado. Elige tu caso.</p>
+    <div class="seg rv" style="--i:3" role="tablist" aria-label="Tipo de soldado" data-k="0">
+      <span class="ind" aria-hidden="true"></span>
       <button type="button" role="tab" id="t-reg" aria-controls="p-reg" aria-selected="true">Servicio militar</button>
       <button type="button" role="tab" id="t-pro" aria-controls="p-pro" aria-selected="false" tabindex="-1">Soldado profesional</button>
     </div>
-
     <div class="pane" id="p-reg" role="tabpanel" aria-labelledby="t-reg">
-      <div class="grid">
+      <div class="bgrid">
         <article class="card ben"><span class="ic" data-i="coin"></span><div><h3>Bonificación mensual</h3><b class="big" data-sm="1"></b><p>Un salario mínimo al mes, sin descuentos: la ley prohíbe deducciones o retenciones.</p><span class="src">Ley 2384 de 2024, art. 7 · Decreto 384 de 2026, art. 11 <a href="#f1">[1][3]</a></span></div></article>
         <article class="card ben"><span class="ic" data-i="heart"></span><div><h3>Todo lo básico cubierto</h3><p>Desde el primer día el Estado te da salud, alojamiento, alimentación, vestuario y bienestar.</p><span class="src">Ley 2384 de 2024, art. 7 <a href="#f1">[1]</a></span></div></article>
         <article class="card ben"><span class="ic" data-i="gift"></span><div><h3>Al terminar el servicio</h3><b class="big" data-sm="2.5"></b><p>La última bonificación es de 1,5 salarios mínimos, y además recibes 1 salario mínimo para tu ropa civil (dotación civil).</p><span class="src">Ley 2384 de 2024, art. 7 · Decreto 384 de 2026, arts. 12 y 14 <a href="#f1">[1][3]</a></span></div></article>
@@ -175,7 +393,7 @@ footer{padding:28px 0 max(28px,env(safe-area-inset-bottom));font-size:13.5px;col
     </div>
 
     <div class="pane" id="p-pro" role="tabpanel" aria-labelledby="t-pro" hidden>
-      <div class="grid">
+      <div class="bgrid">
         <article class="card ben"><span class="ic" data-i="coin"></span><div><h3>Salario fijo cada mes</h3><b class="big" data-cop="2451267"></b><p>Asignación básica de 2026 (1,4 salarios mínimos). Por ley, cada año sube al menos lo mismo que a los empleados públicos.</p><span class="src">Decreto 384 de 2026, art. 1 · Decreto 1794 de 2000 <a href="#f3">[3][4]</a></span></div></article>
         <article class="card ben"><span class="ic" data-i="trend"></span><div><h3>Prima de antigüedad</h3><b class="big">+6,5&nbsp;% por año</b><p>Desde el segundo año, cada año de servicio suma 6,5&nbsp;% a tu salario, hasta 58,5&nbsp;%.</p><span class="src">Decreto 1794 de 2000, art. 2 <a href="#f4">[4]</a></span></div></article>
         <article class="card ben"><span class="ic" data-i="gift"></span><div><h3>Tres primas al año</h3><p>Prima de servicio (julio), de vacaciones y de Navidad (diciembre): cada una es la mitad de tu salario básico más la prima de antigüedad.</p><span class="src">Decreto 1794 de 2000, arts. 3, 4 y 5 <a href="#f4">[4]</a></span></div></article>
@@ -191,42 +409,53 @@ footer{padding:28px 0 max(28px,env(safe-area-inset-bottom));font-size:13.5px;col
     </div>
   </section>
 
-  <section id="calculadora" class="rv">
-    <h2><small>Interactivo</small>Tu carrera como soldado profesional</h2>
-    <p class="sub">Mueve la barra para ver cuánto ganarías al mes y qué metas alcanzas con los años. Valores de 2026, antes de descuentos.</p>
-    <div class="card calc">
-      <div class="yrs"><label for="yrs">Años de servicio</label><output id="yrs-o" for="yrs">0</output></div>
-      <input type="range" id="yrs" min="0" max="20" step="1" value="3" aria-describedby="yrs-h">
-      <label class="sw"><input type="checkbox" id="op"><span>Sirvo en zona de orden público (+25&nbsp;%)</span></label>
-      <div class="out" id="yrs-h" aria-live="polite">
-        <div><small>Al mes</small><b id="o-mes"></b></div>
-        <div><small>Prima de antigüedad</small><b id="o-ant"></b></div>
-        <div><small>Primas del año (3)</small><b id="o-pri"></b></div>
-        <div><small>Cesantías del año</small><b id="o-ces"></b></div>
+  <section class="sec wrap" id="calculadora">
+    <p class="eyebrow rv">Interactivo</p>
+    <h2 class="rv" style="--i:1">Tu carrera como soldado profesional</h2>
+    <p class="sub rv" style="--i:2">Mueve la barra y mira cuánto ganarías al mes y qué metas alcanzas con los años. Valores de 2026, antes de descuentos.</p>
+    <div class="calc">
+      <div class="card ctl rv" style="--i:3">
+        <div class="yrs"><label for="yrs">Años de servicio</label><output id="yrs-o" for="yrs">0</output></div>
+        <input type="range" id="yrs" min="0" max="20" step="1" value="3" aria-describedby="yrs-h">
+        <div class="ticks" aria-hidden="true"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span></div>
+        <label class="sw"><span>Sirvo en zona de orden público (+25&nbsp;%)</span><input type="checkbox" id="op"><span class="t" aria-hidden="true"></span></label>
+        <div id="yrs-h" aria-live="polite">
+          <div class="total"><small>Al mes</small><b id="o-mes"></b></div>
+          <div class="out">
+            <div><small>Prima de antigüedad</small><b id="o-ant"></b></div>
+            <div><small>Primas del año (3)</small><b id="o-pri"></b></div>
+            <div><small>Cesantías del año</small><b id="o-ces"></b></div>
+          </div>
+        </div>
+        <p class="note">Estimación con la asignación básica de 2026. No incluye descuentos, subsidio familiar ni aumentos de años futuros. Quienes se incorporen como profesionales desde 2027 tienen la escala del Decreto 384 de 2026.</p>
       </div>
-      <ol class="tl" id="tl">
-        <li data-y="0"><b>Ingreso.</b> Salario y salud desde el primer mes.</li>
-        <li data-y="1"><b>Primer año.</b> 30 días de vacaciones pagadas y cesantías.</li>
-        <li data-y="2"><b>Segundo año.</b> Empieza la prima de antigüedad (6,5&nbsp;%).</li>
-        <li data-y="10"><b>Décimo año.</b> La prima de antigüedad llega a su tope: 58,5&nbsp;%.</li>
-        <li data-y="14"><b>Unos 14 años.</b> Cuota 168 en Caja Honor: subsidio para tu casa.</li>
-        <li data-y="20"><b>20 años.</b> Asignación de retiro cada mes.</li>
-      </ol>
-      <p class="note">Es una estimación con la asignación básica de 2026. No incluye descuentos, subsidio familiar ni aumentos de años futuros. Quienes se incorporen como profesionales desde 2027 tienen la escala del Decreto 384 de 2026.</p>
+      <div class="card road rv" style="--i:4">
+        <h3>Tu camino</h3>
+        <div class="tlw"><span class="rail" aria-hidden="true"></span><span class="fill" id="tl-fill" aria-hidden="true"></span>
+        <ol class="tl" id="tl">
+          <li data-y="0"><b>Ingreso</b>Salario y salud desde el primer mes.</li>
+          <li data-y="1"><b>Primer año</b>30 días de vacaciones pagadas y cesantías.</li>
+          <li data-y="2"><b>Segundo año</b>Empieza la prima de antigüedad (6,5&nbsp;%).</li>
+          <li data-y="10"><b>Décimo año</b>La prima de antigüedad llega a su tope: 58,5&nbsp;%.</li>
+          <li data-y="14"><b>Unos 14 años</b>Cuota 168 en Caja Honor: subsidio para tu casa.</li>
+          <li data-y="20"><b>20 años</b>Asignación de retiro cada mes.</li>
+        </ol></div>
+      </div>
     </div>
   </section>
 
-  <section class="cta rv">
-    <h2>¿Listo para dar el paso?</h2>
-    <p class="sub">Si ya eres soldado, activa el programa de idiomas con el código de tu unidad. Si quieres ingresar, acércate al batallón o distrito militar más cercano.</p>
-    <a class="btn pri" href="./?sitio=soldados#/soldado">Abrir el programa de idiomas</a>
-    <a class="btn sec" href="https://www.ejercito.mil.co/" target="_blank" rel="noopener">Ejército Nacional</a>
-  </section>
+  <div class="wrap">
+    <section class="band" id="band">
+      <h2>¿Listo para dar el paso?</h2>
+      <p>Si ya eres soldado, activa el programa de idiomas con el código de tu unidad. Si quieres ingresar, acércate al batallón o distrito militar más cercano.</p>
+      <a class="btn gold" href="./?sitio=soldados#/soldado">Abrir el programa de idiomas</a>
+      <a class="btn ghost" href="https://www.ejercito.mil.co/" target="_blank" rel="noopener">Ejército Nacional</a>
+    </section>
 
-  <section id="fuentes" class="rv">
-    <details class="srcs card" open>
-      <summary>Fuentes (consultadas el 12 de diciembre de 2026)</summary>
-      <ol>
+    <section id="fuentes">
+      <details class="srcs card rv" open>
+        <summary>Fuentes (consultadas el 12 de diciembre de 2026) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <ol>
         <li id="f1">Ley 2384 de 2024, derechos de quienes prestan el servicio militar. <a href="http://www.secretariasenado.gov.co/senado/basedoc/ley_2384_2024.html" target="_blank" rel="noopener">Secretaría del Senado</a></li>
         <li id="f2">Decreto 1469 de 2025: salario mínimo de 2026, $1.750.905 (el Decreto 159 de 2026 mantuvo la misma cifra). <a href="https://www.alcaldiabogota.gov.co/sisjur/normas/Norma1.jsp?i=191925" target="_blank" rel="noopener">Régimen Legal de Bogotá</a></li>
         <li id="f3">Decreto 384 de 2026, sueldos y bonificaciones de la Fuerza Pública. <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=275136" target="_blank" rel="noopener">Función Pública</a></li>
@@ -237,21 +466,25 @@ footer{padding:28px 0 max(28px,env(safe-area-inset-bottom));font-size:13.5px;col
         <li id="f8">Decreto 4433 de 2004, art. 16, asignación de retiro de los soldados profesionales. <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=15584" target="_blank" rel="noopener">Función Pública</a></li>
         <li id="f9">Decreto Ley 1793 de 2000, carrera y retiro de los soldados profesionales. <a href="https://apps.procuraduria.gov.co/normograma/compilacion/docs/decreto_1793_2000.htm" target="_blank" rel="noopener">Procuraduría</a></li>
       </ol>
-      <p class="note">Información de referencia. Los valores exactos de tu caso los confirma tu unidad, el Ministerio de Defensa o Caja Honor. Para saber si el subsidio de vivienda aplica a ti, consulta tus cuotas en Caja Honor.</p>
-    </details>
-  </section>
+        <p class="note">Información de referencia. Los valores exactos de tu caso los confirma tu unidad, el Ministerio de Defensa o Caja Honor. Para saber si el subsidio de vivienda aplica a ti, consulta tus cuotas en Caja Honor.</p>
+      </details>
+    </section>
+  </div>
 </main>
-<footer>Programa de idiomas · Ejército Nacional de Colombia</footer>
+<footer><img src="img/soldados/escudo-ejercito.png" alt="" width="34" height="34" loading="lazy">Programa de idiomas · Ejército Nacional de Colombia</footer>
 
+<script src="js/vendor/lenis.min.js"></script>
 <script>
 (() => {
 "use strict";
+document.documentElement.classList.add("js");
 const SM = 1750905, BASE = 2451267;   /* salario mínimo 2026 (Decreto 1469 de 2025) y asignación básica del soldado profesional 2026 */
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const cop = n => "$" + Math.round(n).toLocaleString("es-CO");
 const $ = id => document.getElementById(id);
 const IC = {
-  coin: '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10c0-1 1-1.6 2.5-1.6s2.5.6 2.5 1.6-1 1.4-2.5 1.6-2.5.6-2.5 1.6 1 1.6 2.5 1.6 2.5-.6 2.5-1.6"/>',
-  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  coin: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5v9M9.5 10c0-1 1-1.6 2.5-1.6s2.5.6 2.5 1.6-1 1.4-2.5 1.6-2.5.6-2.5 1.6 1 1.6 2.5 1.6 2.5-.6 2.5-1.6"/>',
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M8.5 12h2l1-2 1.5 4 1-2h1.5"/>',
   gift: '<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-1.5-3-5-3.5-5-1.2S10 9 12 9zm0 0c1.5-3 5-3.5 5-1.2S14 9 12 9z"/>',
   star: '<path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/>',
   book: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H12v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H12v15h6.5a1.5 1.5 0 0 1 1.5 1.5z"/>',
@@ -269,6 +502,16 @@ const IC = {
 document.querySelectorAll("[data-i]").forEach(el => { el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[el.dataset.i] || ""}</svg>`; });
 document.querySelectorAll("[data-sm]").forEach(el => { el.textContent = cop(SM * parseFloat(el.dataset.sm)); });
 document.querySelectorAll("[data-cop]").forEach(el => { el.textContent = cop(+el.dataset.cop); });
+document.querySelectorAll(".pane").forEach(p => p.querySelectorAll(".ben").forEach((b, i) => b.style.setProperty("--i", i)));
+
+/* números que cuentan hasta su valor */
+const tween = (el, to, fmt, ms = 700) => {
+  const from = +(el.dataset.v || 0); el.dataset.v = to;
+  if(RM || from === to){ el.textContent = fmt(to); return; }
+  const t0 = performance.now();
+  const step = t => { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if(k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+};
 
 /* idiomas: un saludo de ejemplo por idioma */
 const HELLO = {
@@ -278,8 +521,9 @@ const HELLO = {
 };
 const VOICE = {en: "en-GB", fr: "fr-FR", da: "da-DK"};
 const sayLang = (L, speak) => {
-  const [t, es] = HELLO[L];
-  $("hello").innerHTML = `«${t}»<br><i>${es}</i>`;
+  const [t, es] = HELLO[L], h = $("hello");
+  h.innerHTML = `«${t}»<br><i>${es}</i>`;
+  h.classList.remove("swap"); void h.offsetWidth; h.classList.add("swap");
   document.querySelectorAll(".lang").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.l === L)));
   if(speak && "speechSynthesis" in window){ try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = VOICE[L]; u.rate = .9; speechSynthesis.speak(u); }catch(e){} }
 };
@@ -295,40 +539,138 @@ const CEFR = {
   C1: "C1 · Usas el idioma con soltura en misiones y reuniones.",
   C2: "C2 · Dominas el idioma casi como un nativo."
 };
-const cefr = document.querySelectorAll(".cefr button");
-const pickLv = b => { cefr.forEach(x => x.setAttribute("aria-pressed", String(x === b))); $("cefr-t").textContent = CEFR[b.textContent]; };
+const cefr = [...document.querySelectorAll(".cefr button")];
+const pickLv = b => { const k = cefr.indexOf(b); cefr.forEach((x, i) => { x.setAttribute("aria-pressed", String(x === b)); x.classList.toggle("lit", i < k); }); $("cefr-t").textContent = CEFR[b.textContent]; };
 cefr.forEach(b => b.addEventListener("click", () => pickLv(b)));
-pickLv([...cefr].find(b => b.getAttribute("aria-pressed") === "true"));
+pickLv(cefr.find(b => b.getAttribute("aria-pressed") === "true"));
 
-/* pestañas */
-const tabs = [...document.querySelectorAll('[role=tab]')];
-const pick = t => tabs.forEach(x => { const on = x === t; x.setAttribute("aria-selected", String(on)); x.tabIndex = on ? 0 : -1; $(x.getAttribute("aria-controls")).hidden = !on; });
-tabs.forEach((t, i) => {
-  t.addEventListener("click", () => pick(t));
-  t.addEventListener("keydown", e => { if(e.key === "ArrowRight" || e.key === "ArrowLeft"){ const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]; pick(n); n.focus(); } });
+/* pestañas, con indicador que se desliza y tarjetas que entran escalonadas */
+const seg = document.querySelector(".seg"), tabs = [...document.querySelectorAll('[role=tab]')];
+const pick = (t, anim) => tabs.forEach((x, i) => {
+  const on = x === t, p = $(x.getAttribute("aria-controls"));
+  x.setAttribute("aria-selected", String(on)); x.tabIndex = on ? 0 : -1; p.hidden = !on;
+  if(on){ seg.dataset.k = i; if(anim){ p.classList.remove("pop"); void p.offsetWidth; p.classList.add("pop"); } }
 });
-if(/profesional/.test(location.hash)) pick(tabs[1]);
+tabs.forEach((t, i) => {
+  t.addEventListener("click", () => pick(t, true));
+  t.addEventListener("keydown", e => { if(e.key === "ArrowRight" || e.key === "ArrowLeft"){ const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]; pick(n, true); n.focus(); } });
+});
+if(/profesional/.test(location.hash)) pick(tabs[1], false);
 
 /* calculadora: prima de antigüedad 6,5 % cumplido el 2.º año y 6,5 % más por año, tope 58,5 % (Decreto 1794 de 2000) */
-const calc = () => {
-  const y = +$("yrs").value, op = $("op").checked;
+const calc = first => {
+  const r = $("yrs"), y = +r.value, op = $("op").checked;
   const pct = y >= 2 ? Math.min(58.5, 6.5 * (y - 1)) : 0;
   const ant = BASE * pct / 100, mes = BASE + ant + (op ? BASE * .25 : 0);
-  $("yrs-o").textContent = y;
-  $("o-mes").textContent = cop(mes);
-  $("o-ant").textContent = pct ? pct.toLocaleString("es-CO") + "\u00a0%" : "Aún no";
-  $("o-pri").textContent = cop(3 * (BASE / 2 + ant));
-  $("o-ces").textContent = y >= 1 ? cop(BASE + ant) : "Desde el año 1";
-  document.querySelectorAll("#tl li").forEach(li => li.classList.toggle("on", y >= +li.dataset.y));
+  r.style.setProperty("--p", (y / 20 * 100) + "%");
+  $("yrs-o").innerHTML = `${y}<small>${y === 1 ? "año" : "años"}</small>`;
+  const ms = first ? 0 : 450;
+  tween($("o-mes"), Math.round(mes), cop, ms);
+  $("o-ant").textContent = pct ? pct.toLocaleString("es-CO") + " %" : "Aún no";
+  tween($("o-pri"), Math.round(3 * (BASE / 2 + ant)), cop, ms);
+  if(y >= 1) tween($("o-ces"), Math.round(BASE + ant), cop, ms); else { $("o-ces").dataset.v = 0; $("o-ces").textContent = "Desde el año 1"; }
+  const lis = [...document.querySelectorAll("#tl li")];
+  let last = 0; lis.forEach((li, i) => { const on = y >= +li.dataset.y; li.classList.toggle("on", on); if(on) last = i; });
+  $("tl-fill").style.transform = `scaleY(${lis.length > 1 ? last / (lis.length - 1) : 0})`;
 };
-$("yrs").addEventListener("input", calc); $("op").addEventListener("change", calc); calc();
+$("yrs").addEventListener("input", () => calc(false)); $("op").addEventListener("change", () => calc(false)); calc(true);
 
-/* aparición suave al bajar */
+/* aparición suave al bajar y cifras que cuentan */
 const rv = document.querySelectorAll(".rv");
-if("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches){
-  const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }), {rootMargin: "0px 0px -8% 0px"});
+const countUp = el => { const to = +el.dataset.count, f = el.dataset.fmt === "cop" ? cop : n => String(Math.round(n)); el.dataset.v = 0; tween(el, to, f, 1400); };
+if("IntersectionObserver" in window && !RM){
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if(!e.isIntersecting) return;
+    e.target.classList.add("in"); io.unobserve(e.target);
+    const c = e.target.querySelector("[data-count]"); if(c) countUp(c);
+  }), {rootMargin: "0px 0px -6% 0px", threshold: .08});
   rv.forEach(el => io.observe(el));
 }else rv.forEach(el => el.classList.add("in"));
+
+/* título: cada palabra sube desde su máscara */
+const h1 = $("h1"); let wk = 0;
+const split = (node, gold) => [...node.childNodes].forEach(n => {
+  if(n.nodeType === 3){
+    const f = document.createDocumentFragment();
+    n.textContent.split(/(\s+)/).forEach(w => {
+      if(!w) return; if(/^\s+$/.test(w)){ f.append(" "); return; }
+      const o = document.createElement("span"), i = document.createElement("span");
+      o.className = "w"; i.textContent = w; i.style.setProperty("--k", wk++); if(gold) i.className = "gw";
+      o.append(i); f.append(o);
+    });
+    n.replaceWith(f);
+  }else if(n.nodeType === 1 && n.tagName !== "BR") split(n, gold || n.classList.contains("g"));
+});
+split(h1, false);
+
+/* telón de entrada y arranque de la portada */
+const heroEl = document.querySelector(".hero"), loader = $("loader");
+const go = () => heroEl.classList.add("go");
+if(document.documentElement.classList.contains("nolo") || !loader){ requestAnimationFrame(go); }
+else{
+  setTimeout(() => { loader.classList.add("out"); setTimeout(go, 280); }, 1350);
+  loader.addEventListener("transitionend", () => loader.remove(), {once: true});
+  setTimeout(() => { if(loader.isConnected) loader.remove(); }, 3500);
+}
+
+/* manifiesto: palabras, las marcadas con * en verde azulado */
+const mt = $("mani-t"); let key = false;
+mt.innerHTML = mt.textContent.trim().split(/\s+/).map(w => {
+  const st = w.startsWith("*"), en = /\*[,.:;]?$/.test(w); if(st) key = true;
+  const k = key; if(en) key = false;
+  return `<span class="wd${k ? " key" : ""}">${w.replace(/\*/g, "")}</span>`;
+}).join(" ");
+const mWords = [...mt.querySelectorAll(".wd")];
+
+/* desplazamiento suave con la rueda (Lenis; en el celular el desplazamiento es el nativo) */
+if(!RM && window.Lenis){
+  try{
+    const lenis = new Lenis({duration: 1.15, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t))});
+    const raf = t => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf);
+    document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener("click", e => {
+      const id = a.getAttribute("href"), el = id.length > 1 && document.querySelector(id);
+      if(el){ e.preventDefault(); lenis.scrollTo(el, {offset: id === "#top" ? 0 : -64}); }
+    }));
+  }catch(e){ console.error(e); }
+}
+
+/* barra de progreso, navegación fija, sección actual y un leve paralaje (solo transform, en un rAF) */
+const prog = $("prog"), nav = $("nav"), hero = document.querySelector(".hero");
+const links = [...document.querySelectorAll(".nav .links a")], secs = links.map(a => document.querySelector(a.getAttribute("href")));
+const par = RM ? [] : [...document.querySelectorAll(".par")];
+const clamp = v => Math.max(0, Math.min(1, v));
+const hin = document.querySelector(".hero .hin"), mani = $("mani"), mbar = $("mani-b"), scene = document.querySelector(".scene"), band = $("band");
+const phone = scene.querySelector(".phone"), paper = scene.querySelector(".paper");
+const scrub = () => {
+  const vh = innerHeight;
+  let r = heroEl.getBoundingClientRect(), p = clamp(-r.top / (r.height * .85));
+  hin.style.transform = p ? `translate3d(0,${(-18 * p).toFixed(2)}vh,0) scale(${(1 - .05 * p).toFixed(4)})` : "";
+  hin.style.opacity = (1 - p * 1.1).toFixed(3);
+  r = mani.getBoundingClientRect(); p = clamp(-r.top / (r.height - vh));
+  const lit = Math.floor(p * 1.15 * mWords.length); mWords.forEach((w, i) => w.classList.toggle("lit", i < lit));
+  mbar.style.transform = `scaleX(${p.toFixed(3)})`;
+  r = scene.getBoundingClientRect(); p = clamp((vh - r.top) / (vh * .9));
+  phone.style.transform = `rotate(${(-12 + 8 * p).toFixed(2)}deg) scale(${(.84 + .16 * p).toFixed(3)})`;
+  paper.style.transform = `translate3d(${((1 - p) * 45).toFixed(1)}%,0,0) rotate(${(14 - 9 * p).toFixed(2)}deg)`;
+  paper.style.opacity = Math.min(1, p * 1.5).toFixed(3);
+  r = band.getBoundingClientRect(); p = clamp((vh - r.top) / (vh * .75));
+  band.style.clipPath = `circle(${(8 + 67 * p).toFixed(1)}% at 50% 55%)`;
+};
+let tick = false;
+const onScroll = () => {
+  tick = false;
+  const y = scrollY, H = document.documentElement.scrollHeight - innerHeight;
+  prog.style.transform = `scaleX(${H > 0 ? Math.min(1, y / H) : 0})`;
+  nav.classList.toggle("on", y > hero.offsetHeight - 80);
+  let cur = -1; secs.forEach((s, i) => { if(s && s.getBoundingClientRect().top < innerHeight * .35) cur = i; });
+  links.forEach((a, i) => a.classList.toggle("cur", i === cur));
+  if(!RM) scrub();
+  else mWords.forEach(w => w.classList.add("lit"));
+  par.forEach(el => { const r = el.parentElement.getBoundingClientRect(), d = r.top + r.height / 2 - innerHeight / 2; if(Math.abs(d) < innerHeight * 1.5) el.style.translate = `0 ${Math.max(-28, Math.min(28, d * +el.dataset.par)).toFixed(1)}px`; });
+};
+addEventListener("scroll", () => { if(!tick){ tick = true; requestAnimationFrame(onScroll); } }, {passive: true});
+addEventListener("resize", onScroll, {passive: true});
+onScroll();
 })();
 </script>
 </body>
