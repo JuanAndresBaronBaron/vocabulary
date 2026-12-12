@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1116" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
-<link rel="stylesheet" href="guia.css?v=56">
+<link rel="stylesheet" href="guia.css?v=57">
 </head>
 <body>
 <!-- Guía del examen para supervisores. Describe lo que hace de verdad tools/soldados/apps-script.gs (menú, claves,
@@ -28,9 +28,9 @@
   <h1>Cómo supervisar el examen de certificación</h1>
   <p class="lead">El examen lo pone y lo califica la Hoja de Google del Ejército, no el celular del soldado. Tu trabajo es dar una clave a cada soldado el día del examen, vigilar que lo presente solo y en el tiempo, y consultar o verificar los resultados después.</p>
   <div class="vid">
-    <video controls playsinline preload="none" poster="video/guia-examen-supervisores.webp?v=56" src="video/guia-examen-supervisores.mp4?v=56"></video>
-    <div><h2>Video para supervisores</h2><p>Tu papel en 2 minutos: comprobar a los soldados, generar las claves de hoy, vigilar los 30 minutos, las pestañas de la Hoja y cómo verificar un certificado. Con voz y subtítulos: también se entiende sin sonido.</p>
-    <a class="btn sec" href="video/guia-examen-supervisores.mp4?v=56" download="guia-examen-supervisores.mp4">Descargar para compartir por WhatsApp</a></div>
+    <video controls playsinline preload="none" poster="video/guia-examen-supervisores.webp?v=57" src="video/guia-examen-supervisores.mp4?v=57"></video>
+    <div><h2>Video para supervisores</h2><p>Tu papel paso a paso, en menos de 4 minutos: dónde está el menú Certificación, cómo generar las claves de hoy, qué aparece en la Hoja cuando el soldado empieza y cuando entrega, y cómo verificar un certificado. Con voz y subtítulos: también se entiende sin sonido.</p>
+    <a class="btn sec" href="video/guia-examen-supervisores.mp4?v=57" download="guia-examen-supervisores.mp4">Descargar para compartir por WhatsApp</a></div>
   </div>
   <ul class="facts">
     <li><b>1 clave</b><span>por soldado y examen</span></li>
@@ -102,7 +102,7 @@
         <li>Internet estable para todos: hace falta para empezar y para entregar.</li>
         <li>Celulares con batería para 30 minutos, mejor cargados.</li>
         <li>Un sitio donde puedas ver las pantallas y nadie se pueda ayudar.</li>
-        <li>Tu acceso a la Hoja del Ejército desde un computador o celular, con la sesión de Google abierta.</li>
+        <li>Un computador con tu acceso a la Hoja del Ejército y la sesión de Google abierta. Las claves se generan desde el computador: en el celular no aparece el menú.</li>
       </ul>
     </div>
     <div>
@@ -118,11 +118,17 @@
   <div class="s-h"><span class="s-n">3</span><div><h2>Generar las claves de hoy</h2><p>Cada examen necesita una clave nueva. Las sacas en la Hoja el mismo día, en un minuto, desde el menú <b>Certificación</b>.</p></div></div>
 
   <ol class="steps" style="margin-bottom:26px">
-    <li><h3>Abre la Hoja «Registro de certificación»</h3><p>El menú <b>Certificación</b> aparece arriba, a la derecha de «Ayuda», unos segundos después de abrirla. La primera vez Google puede pedirte que autorices el script.</p></li>
+    <li><h3>Abre la Hoja «Registro de certificación» en un computador</h3><p>El menú <b>Certificación</b> aparece arriba, al final de la barra de menús (después de «Ayuda»), unos segundos después de abrirla. En el celular no aparece.</p></li>
     <li><h3>Certificación › Generar claves de hoy</h3><p>Una ventana pregunta cuántos soldados presentan el examen hoy (de 1 a 300).</p></li>
     <li><h3>Escribe el número y pulsa Aceptar</h3><p>La Hoja enseña las claves y las guarda en la pestaña <b>Claves</b>. Puedes cerrar la ventana: ahí siguen.</p></li>
     <li><h3>Entrega una clave a cada soldado</h3><p>De palabra o en un papel, justo cuando vaya a empezar. Si llega alguien más, genera otra: puedes hacerlo las veces que quieras.</p></li>
   </ol>
+
+  <div class="grid" style="margin-bottom:26px">
+    <div class="card"><h3>¿No ves el menú Certificación?</h3><p class="muted small" style="margin:0">Casi siempre es que la ventana está angosta y Google lo esconde. Agranda la ventana o pulsa los <b>tres puntos (…)</b> del final de la barra de menús: ahí está. No es «Gemini» ni «Ayuda». Si acabas de abrir la Hoja, espera unos segundos.</p></div>
+    <div class="card"><h3>La primera vez, Google pide autorización</h3><p class="muted small" style="margin:0">Elige tu cuenta, pulsa <b>Permitir</b> y vuelve a elegir «Generar claves de hoy». Si antes avisa de que no ha verificado la aplicación, es el script de la propia Hoja: entra por «Configuración avanzada» y continúa. Después no lo vuelve a pedir.</p></div>
+    <div class="card"><h3>La otra opción del menú</h3><p class="muted small" style="margin:0">«Volver a cargar el banco de preguntas» solo hace falta si la app avisa de que el registro no tiene preguntas, o cuando el administrador lo pida.</p></div>
+  </div>
 
   <figure class="shot" style="margin:0 0 26px">
     <div class="gs" aria-label="Maqueta de la Hoja de Google con el menú Certificación abierto">
@@ -185,7 +191,7 @@
         </tbody></table></div>
       <div class="gs-tabs"><span class="plus">+</span><span class="plus">≡</span><span>Resultados</span><span>Intentos</span><span class="on">Claves</span><span>Banco</span></div>
     </div>
-    <p class="mock-note">Pestaña Claves: las usadas muestran la cédula, el idioma y la hora; las vacías aún están libres.</p>
+    <p class="mock-note">Pestaña Claves: cuando el soldado escribe su clave y empieza, en esa fila aparecen su cédula (no su nombre), el idioma (en, fr o da) y la hora; las vacías aún están libres. El nombre sale en Resultados al entregar.</p>
   </figure>
 </div></section>
 
@@ -262,7 +268,7 @@
       <p class="small" style="margin:0"><span class="tag run">En curso</span> <span class="tag ok">Válido</span> <span class="tag no">Fuera de tiempo (no cuenta)</span></p>
       <p class="muted small" style="margin:10px 0 0">Un examen que sigue «En curso» mucho después de su límite es de alguien que nunca entregó. Es la pestaña que manda en la regla de los 30 días.</p></div>
     <div class="card"><h3>Claves</h3>
-      <p class="muted small" style="margin:0">Todas las claves generadas, con el día, cuándo se crearon y, si se usaron, la cédula, el idioma y la hora. Sirve para saber qué claves quedan libres y quién usó cada una.</p></div>
+      <p class="muted small" style="margin:0">Todas las claves generadas, con el día, cuándo se crearon y, si se usaron, la cédula (no el nombre), el idioma y la hora. Sirve para saber qué claves quedan libres y quién usó cada una.</p></div>
     <div class="card"><h3>Banco</h3>
       <p class="muted small" style="margin:0">Todas las preguntas con sus respuestas, por idioma y nivel. Se carga al instalar la Hoja y con «Certificación › Volver a cargar el banco de preguntas» cuando el administrador lo actualiza.</p></div>
   </div>
