@@ -24,9 +24,10 @@ OUT = ROOT / "img" / "soldados" / "guia"
 UNIT = "Batallón de ejemplo"
 PROF = {"nombre": "Carlos Andrés Rodríguez Peña", "cedula": "1012345678", "grado": "Soldado profesional"}
 
-# preguntas de ejemplo (las de verdad salen del banco cifrado de la Hoja; aquí solo cuenta el aspecto)
+# preguntas de ejemplo (las de verdad salen del banco cifrado de la Hoja; aquí solo cuenta el aspecto). Las de A1, que
+# son las que salen en las capturas, llevan jerga militar, como los videos y beneficios.html
 GRAM = {
-    "A1": ("She ___ a teacher.", ["is", "are", "am"]),
+    "A1": ("Private Parra ___ on guard duty.", ["is", "are", "am"]),
     "A2": ("We ___ to Cartagena last year.", ["go", "went", "gone"]),
     "B1": ("If it rains, we ___ at the base.", ["stayed", "will stay", "would stayed"]),
     "B2": ("The bridge ___ by the engineers before dawn.", ["had been repaired", "has repairing", "was repair"]),
@@ -34,7 +35,7 @@ GRAM = {
     "C2": ("Were the convoy ___ earlier, the losses might have been avoided.", ["to have left", "leaving", "left"]),
 }
 VOC = {
-    "A1": [("perro", ["dog", "cat", "bird", "horse"], ["/dɒɡ/", "/kæt/", "/bɜːd/", "/hɔːs/"])],
+    "A1": [("cuartel", ["barracks", "trench", "helmet", "rifle"], ["/ˈbær.əks/", "/trentʃ/", "/ˈhel.mɪt/", "/ˈraɪ.fəl/"])],
     "A2": [("carretera", ["road", "bridge", "river", "field"], ["/rəʊd/", "/brɪdʒ/", "/ˈrɪv.ə/", "/fiːld/"])],
     "B1": [("advertencia", ["warning", "reward", "border", "harbour"], ["/ˈwɔː.nɪŋ/", "/rɪˈwɔːd/", "/ˈbɔː.də/", "/ˈhɑː.bə/"])],
     "B2": [("suministros", ["supplies", "surveys", "suspects", "sources"], ["/səˈplaɪz/", "/ˈsɜː.veɪz/", "/ˈsʌs.pekts/", "/ˈsɔː.sɪz/"])],
@@ -158,14 +159,14 @@ def main():
         page.fill('.sd-rules [data-key]', "GOODKE")
         page.click('[data-go="english"]')
         page.wait_for_selector("#sd-exam")
-        _save(page, "07-pregunta-gramatica", clip_h=470)
+        _save(page, "07-pregunta-gramatica-jerga", clip_h=470)
         for i in range(3):
             page.wait_for_function(f"() => JSON.parse(localStorage.getItem('soldier')).cur.ans.length === {i}")
             page.click('#sd-exam [data-o="1"]')
         page.wait_for_function("() => JSON.parse(localStorage.getItem('soldier')).cur.ans.length === 3")
         page.clock.fast_forward(4 * 60 * 1000 + 12000)
         C.settle(page, 1200)
-        _save(page, "08-pregunta-vocabulario", clip_h=600)
+        _save(page, "08-pregunta-vocabulario-jerga", clip_h=600)
         # el resto: bien hasta B1, en B2 la mitad
         for i in range(3, 36):
             page.wait_for_function(f"() => (JSON.parse(localStorage.getItem('soldier')).cur || {{ans: []}}).ans.length === {i} && !!document.querySelector('#sd-exam [data-o]')")

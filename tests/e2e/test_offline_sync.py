@@ -39,7 +39,8 @@ NEW_FILES = ["img/games/memoria.png", "img/games/lluvia.png", "img/games/globos.
 LAZY = ["img/games/vuelo-en.jpg", "img/games/vuelo-fr.jpg", "img/games/vuelo-da.jpg", "js/tech.js", "js/tech-lesson.js",
         "js/tech-pages.js", "ielts.html", "ielts.css", "js/ielts.js", "js/ielts-viz.js", "js/ielts-player.js",
         "js/ielts-study.js", "data/ielts/index.json", "js/vendor/qrcode.js", "fonts/cinzel-latin-600-normal.woff2",
-        "fonts/eb-garamond-latin-500-normal.woff2", "fonts/eb-garamond-latin-600-normal.woff2", "fonts/eb-garamond-latin-500-italic.woff2", "img/soldados/escudo-ejercito.png"]
+        "fonts/eb-garamond-latin-500-normal.woff2", "fonts/eb-garamond-latin-600-normal.woff2", "fonts/eb-garamond-latin-500-italic.woff2", "img/soldados/escudo-ejercito.png",
+        "guia-examen.html", "guia-supervisor.html", "guia.css"]
 NEWER = "Hay una versión nueva de la app. Recarga para seguir."
 
 

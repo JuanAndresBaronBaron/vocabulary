@@ -93,6 +93,12 @@ a{color:var(--teal)}
 .hero.go .ld{animation-play-state:running}
 @keyframes up{to{opacity:1;transform:none}}
 
+/* video de los beneficios */
+.vidduo{display:grid;gap:8px 56px;align-items:center}
+@media (min-width:820px){.vidduo{grid-template-columns:1fr 320px}}
+.vidbox{justify-self:center;width:min(100%,320px);border-radius:26px;overflow:hidden;background:var(--navy);border:1px solid var(--line);box-shadow:var(--sh2)}
+.vidbox video{display:block;width:100%;height:auto;aspect-ratio:9/16;background:var(--navy)}
+.vidduo .btn{margin-bottom:22px}
 /* cifras */
 .stats{position:relative;z-index:2;margin-top:-84px}
 .stats ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -326,6 +332,18 @@ html.nolo .loader{display:none}
     </ul>
   </div>
 
+  <section class="sec wrap" id="video">
+    <div class="vidduo">
+      <div>
+        <p class="eyebrow rv">En 2 minutos</p>
+        <h2 class="rv" style="--i:1">Los beneficios, en video</h2>
+        <p class="sub rv" style="--i:2">Sueldo, salud, casa propia, retiro e idiomas, explicados en dos minutos. Míralo aquí o compártelo por WhatsApp.</p>
+        <div class="rv" style="--i:3"><a class="btn pri" href="video/beneficios-soldado.mp4?v=56" download="beneficios-de-ser-soldado.mp4">Descargar para compartir</a></div>
+      </div>
+      <div class="vidbox rv" style="--i:2"><video controls playsinline preload="none" poster="video/beneficios-soldado.webp?v=56" src="video/beneficios-soldado.mp4?v=56" width="720" height="1280" aria-label="Video: beneficios de ser soldado"></video></div>
+    </div>
+  </section>
+
   <section class="mani" id="mani" aria-label="Por qué ser soldado">
     <div class="stick"><p id="mani-t">Servir a Colombia también es prepararte para el mundo: un *sueldo estable*, *salud* para tu familia, una *casa propia* y un *idioma certificado*.</p><span class="mbar" aria-hidden="true"><i id="mani-b"></i></span></div>
   </section>
@@ -520,12 +538,22 @@ const HELLO = {
   da: ["Godmorgen, sergent. Menig Gómez melder sig til tjeneste.", "Buenos días, sargento. El soldado Gómez se presenta para el servicio."]
 };
 const VOICE = {en: "en-GB", fr: "fr-FR", da: "da-DK"};
+/* el saludo suena con las voces grabadas de las lecciones (audio/soldados/saludo-<idioma>.mp3, ElevenLabs); si el mp3 no
+   carga, lo dice la voz del navegador */
+let helloEl = null;
+const helloTts = (t, L) => { if("speechSynthesis" in window){ try{ const u = new SpeechSynthesisUtterance(t); u.lang = VOICE[L]; u.rate = .9; speechSynthesis.speak(u); }catch(e){} } };
 const sayLang = (L, speak) => {
   const [t, es] = HELLO[L], h = $("hello");
   h.innerHTML = `«${t}»<br><i>${es}</i>`;
   h.classList.remove("swap"); void h.offsetWidth; h.classList.add("swap");
   document.querySelectorAll(".lang").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.l === L)));
-  if(speak && "speechSynthesis" in window){ try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = VOICE[L]; u.rate = .9; speechSynthesis.speak(u); }catch(e){} }
+  if(!speak) return;
+  if(helloEl){ helloEl.onerror = null; helloEl.pause(); }
+  if("speechSynthesis" in window){ try{ speechSynthesis.cancel(); }catch(e){} }
+  const a = helloEl = new Audio(`audio/soldados/saludo-${L}.mp3`); let fell = false;
+  const tts = () => { if(fell || helloEl !== a) return; fell = true; helloTts(t, L); };
+  a.onerror = tts;
+  a.play().catch(tts);
 };
 document.querySelectorAll(".lang").forEach(b => b.addEventListener("click", () => sayLang(b.dataset.l, true)));
 sayLang("en", false);

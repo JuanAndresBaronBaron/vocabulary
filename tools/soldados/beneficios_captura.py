@@ -18,5 +18,5 @@ if __name__ == "__main__":
     tmp = Path(tempfile.mkdtemp())
     G.OUT = tmp
     G.main()
-    shutil.copy(tmp / "08-pregunta-vocabulario.webp", G.ROOT / "img" / "soldados" / "beneficios-pregunta.webp")
+    shutil.copy(tmp / "08-pregunta-vocabulario-jerga.webp", G.ROOT / "img" / "soldados" / "beneficios-pregunta.webp")
     print("img/soldados/beneficios-pregunta.webp")

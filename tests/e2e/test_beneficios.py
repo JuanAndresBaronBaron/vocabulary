@@ -76,6 +76,44 @@ def test_fits_small_phone():
         page.context.close()
 
 
+def test_video_and_recorded_greetings():
+    """El video de los beneficios (video/beneficios-soldado.mp4, con su portada) está en la página y no se baja hasta
+    pulsar. Los saludos de «Políglota certificado» suenan con el mp3 grabado de cada idioma
+    (audio/soldados/saludo-<idioma>.mp3); si el mp3 no suena, los dice la voz del navegador."""
+    page = C.new_page("phone", soldier=None)
+    page.add_init_script("""
+      window.__played = []; window.__tts = [];
+      HTMLMediaElement.prototype.play = function(){
+        window.__played.push(this.getAttribute("src"));
+        return window.__failAudio ? Promise.reject(new Error("sin audio")) : Promise.resolve();
+      };
+      if(window.speechSynthesis){
+        Object.defineProperty(speechSynthesis, "speak", {configurable: true, writable: true, value: u => { window.__tts.push([u.lang, u.text]); }});
+        Object.defineProperty(speechSynthesis, "cancel", {configurable: true, writable: true, value: () => {}});
+      }
+    """)
+    try:
+        _open(page)
+        src, poster, preload = page.eval_on_selector("#video video", "e => [e.getAttribute('src'), e.getAttribute('poster'), e.preload]")
+        assert src.startswith("video/beneficios-soldado.mp4") and poster.startswith("video/beneficios-soldado.webp") and preload == "none", (src, poster, preload)
+        for u in (src, poster, "audio/soldados/saludo-en.mp3", "audio/soldados/saludo-fr.mp3", "audio/soldados/saludo-da.mp3"):
+            st = page.evaluate("u => fetch(u, {method: 'HEAD'}).then(r => r.status)", u)
+            assert st == 200, (u, st)
+        assert page.evaluate("() => window.__played") == []          # al cargar no suena nada
+        page.click('.lang[data-l="fr"]')
+        assert page.evaluate("() => window.__played") == ["audio/soldados/saludo-fr.mp3"]
+        assert "Bonjour" in page.inner_text("#hello") and page.evaluate("() => window.__tts") == []
+        page.evaluate("() => { window.__failAudio = true; }")
+        page.click('.lang[data-l="da"]')
+        page.wait_for_function("() => window.__tts.length === 1")
+        lang, text = page.evaluate("() => window.__tts[0]")
+        assert lang == "da-DK" and text.startswith("Godmorgen"), (lang, text)
+        over = page.evaluate("() => document.documentElement.scrollWidth - innerWidth")
+        assert over <= 0, over
+    finally:
+        page.context.close()
+
+
 def test_links_from_soldier_zone():
     page = C.new_page("phone", soldier=None)
     try:
